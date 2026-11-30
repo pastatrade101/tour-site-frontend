@@ -5,7 +5,7 @@ import { cachedJson } from '$lib/cache';
 import { failureStatus, missingRecordStatus } from '$lib/notFound';
 import { localeFromPath, withLocale } from '$lib/i18n';
 import { shareImageOf } from '$lib/img';
-import { toMetaText } from '$lib/richText';
+import { experienceSeoText } from '$lib/seo';
 import type { Tour } from '$lib/types';
 
 /**
@@ -46,15 +46,16 @@ export const load: PageLoad = async ({ fetch, params, url }) => {
   }
 
   const name = String(exp.name ?? params.slug);
-  // Same fallback chain the page used for its own head: an explicit meta_title
-  // verbatim (editors often include the brand), else the name with the brand.
-  const metaTitle = String(exp.meta_title ?? '').trim();
+  // The same theme has a full guide under /safari-styles, which carries the
+  // CMS search title and description. This page uses its own heading and
+  // intro, so search engines see two different pages, not one page twice.
+  const own = experienceSeoText(exp, tours.map((tour) => String(tour.title ?? '')), locale, params.slug);
   return {
     exp,
     tours,
     seo: {
-      title: metaTitle || `${name} | Goldfinch Adventures`,
-      description: toMetaText(String(exp.meta_description || exp.short_description || exp.description || ''), 160),
+      title: own.title,
+      description: own.description,
       ogImage: shareImageOf(exp, 'seo_image_url', 'image_url'),
       imageAlt: name
     }

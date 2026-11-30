@@ -67,7 +67,7 @@ A wider local run (209 URLs, `--limit 250`) gave the same picture: all 200 and i
 | `?page=abc` | Page 1 |
 | `?page=999` | Last page |
 | Change a filter while on page 2 | Back to page 1 |
-| Canonical on `?page=2` | `/tours` |
+| Canonical on `?page=2` | `/tours?page=2` (self, since 2026-11-30 follow-up); `?page=999` → `?page=6`; a filtered list (`?page=2&category=…`) → `/tours` |
 | Screenshot vs live | Identical |
 
 ## Content preservation

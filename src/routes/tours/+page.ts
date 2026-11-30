@@ -6,6 +6,7 @@ import { localeFromPath, withLocale } from '$lib/i18n';
 import { cachedJson } from '$lib/cache';
 import { generalFaqQuery } from '$lib/faqEntities';
 import { translateIn } from '$lib/i18n/ui';
+import { listPageSearch, TOURS_PER_PAGE } from '$lib/seo';
 import type { KnownLocale } from '$lib/i18n';
 
 const items = <T>(r: PromiseSettledResult<{ data?: { items?: T[] } }>) =>
@@ -60,7 +61,9 @@ export const load: PageLoad = async ({ fetch, url }) => {
     // The page's own title and description strings, written once by the root layout.
     seo: {
       title: translateIn(locale as KnownLocale, 'pg_tours.seo_title'),
-      description: translateIn(locale as KnownLocale, 'pg_tours.seo_description')
+      description: translateIn(locale as KnownLocale, 'pg_tours.seo_description'),
+      // /tours?page=2 onwards names itself as canonical; filtered lists keep /tours.
+      canonicalSearch: listPageSearch(url, items<Tour>(tours).length, TOURS_PER_PAGE)
     }
   };
 };

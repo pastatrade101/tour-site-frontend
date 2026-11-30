@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from '$lib/i18n/ui';
   import { replaceState } from '$app/navigation';
+  import { TOURS_PER_PAGE } from '$lib/seo';
   import { page } from '$app/stores';
   import { onMount } from 'svelte';
   import { ArrowLeft, ArrowRight, CalendarDays, Check, Compass, MapPin, X } from '@lucide/svelte';
@@ -182,7 +183,7 @@
 
   const personaTags = (t: Tour) => t.persona_tags ?? [];
   // ── Paging over the filtered result set ──────────────────────────────────
-  const PER_PAGE = 12;
+  const PER_PAGE = TOURS_PER_PAGE;
   // The page numbers are links (?page=2) so crawlers can reach every tour on
   // this list, not only the first twelve. An address with ?page= opens on
   // that page; clicking a number still changes page in place, as before.

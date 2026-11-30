@@ -21,6 +21,9 @@ The steps below need the site owner's accounts. Nothing in this repo signs in an
 
 ## 2. Bing Webmaster Tools (also feeds DuckDuckGo, Yahoo and Copilot)
 
+**Status (2026-11-30): done.** goldfinch-adventures.com is verified with the `BingSiteAuth.xml` file (keep it; Bing rechecks it) and the sitemap is submitted. The steps below are kept for reference.
+
+
 1. Go to <https://www.bing.com/webmasters>. The quickest route is **Import from Google Search Console** once step 1 is done.
 2. Or verify with the **HTML meta tag** method: copy the `content` value of `msvalidate.01` into `PUBLIC_BING_SITE_VERIFICATION`, then rebuild/restart.
 3. Submit the same sitemap.

@@ -68,7 +68,12 @@
   // address — pointing its canonical at the default-language URL is what stops
   // it competing with the original as duplicate content.
   $: localeIsPublished = (activeLocale === DEFAULT_LOCALE || alternateLocales.includes(activeLocale)) && (!pageLocales || pageLocales.includes(activeLocale));
-  $: canonicalUrl = `${siteOrigin}${localizeHref($page.url.pathname, localeIsPublished ? activeLocale : DEFAULT_LOCALE)}`;
+  // A numbered list page (/tours?page=2) is its own address. Only that exact
+  // shape is accepted, so no other query string can reach the canonical.
+  $: canonicalSearch = /^\?page=[1-9]\d{0,3}$/.test(($page.data as { seo?: PageSeo | null })?.seo?.canonicalSearch ?? '')
+    ? String(($page.data as { seo?: PageSeo | null }).seo?.canonicalSearch)
+    : '';
+  $: canonicalUrl = `${siteOrigin}${localizeHref($page.url.pathname, localeIsPublished ? activeLocale : DEFAULT_LOCALE)}${canonicalSearch}`;
   $: orgUrl = `${siteOrigin}/`;
   $: mediaCdnOrigin = (publicEnv.PUBLIC_MEDIA_CDN_URL || '').trim().replace(/\/+$/, '');
   // Only a plain token is accepted, so a mistyped value cannot inject markup.
@@ -285,9 +290,9 @@
        a page that would simply fall back to English. -->
   {#if !isPrivateOrUtilityPath($page.url.pathname) && !disallowsIndexing(seoRobots) && seoCanonical === canonicalUrl && alternateLocales.length > 1}
     {#each alternateLocales as code (code)}
-      <link rel="alternate" hreflang={code} href={`${siteOrigin}${localizeHref($page.url.pathname, code)}`} />
+      <link rel="alternate" hreflang={code} href={`${siteOrigin}${localizeHref($page.url.pathname, code)}${canonicalSearch}`} />
     {/each}
-    <link rel="alternate" hreflang="x-default" href={`${siteOrigin}${localizeHref($page.url.pathname, DEFAULT_LOCALE)}`} />
+    <link rel="alternate" hreflang="x-default" href={`${siteOrigin}${localizeHref($page.url.pathname, DEFAULT_LOCALE)}${canonicalSearch}`} />
   {/if}
   <!-- Search Console / Bing Webmaster ownership, when the owner sets the code
        they were given (PUBLIC_GOOGLE_SITE_VERIFICATION, PUBLIC_BING_SITE_VERIFICATION).

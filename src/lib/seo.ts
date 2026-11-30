@@ -1,7 +1,7 @@
 // schema.org JSON-LD builders (SRS v2.0 §7.4). Pair with <JsonLd data={...} />.
 import type { KnownLocale } from '$lib/i18n';
 import { translateIn } from '$lib/i18n/ui';
-import { toPlainText } from '$lib/richText';
+import { toMetaText, toPlainText } from '$lib/richText';
 
 const brandName = 'Goldfinch Adventures';
 
@@ -23,6 +23,73 @@ export type PageSeo = {
   ogImage?: string;
   imageAlt?: string;
   type?: 'article' | 'website';
+  /** Part of the page's own address after the path, such as `?page=2` (see listPageSearch). */
+  canonicalSearch?: string;
+};
+
+/** Tours shown per page on /tours. The page and its canonical both use it. */
+export const TOURS_PER_PAGE = 12;
+
+/**
+ * The `?page=N` of a numbered list page, for its canonical. Page 2 onwards is
+ * its own page with its own items, so it names itself rather than page 1
+ * (Google: do not point a series at its first page). Only a plain `?page=N`
+ * address counts. A filtered list keeps the bare path, as before. A number
+ * past the end names the last page, which is what the visitor sees there.
+ */
+export const listPageSearch = (url: URL, total: number, perPage: number): string => {
+  const keys = [...url.searchParams.keys()];
+  if (keys.length !== 1 || keys[0] !== 'page') return '';
+  const asked = Number(url.searchParams.get('page'));
+  if (!Number.isSafeInteger(asked) || asked < 2) return '';
+  const page = Math.min(asked, Math.max(1, Math.ceil(total / perPage)));
+  return page > 1 ? `?page=${page}` : '';
+};
+
+type ThemeRecord = {
+  name?: unknown;
+  meta_title?: unknown;
+  meta_description?: unknown;
+  short_description?: unknown;
+  description?: unknown;
+};
+
+const themeName = (theme: ThemeRecord, fallback = '') => String(theme.name ?? '').trim() || fallback;
+const sameText = (a: string, b: string) => a.replace(/\s+/g, ' ').trim().toLowerCase() === b.replace(/\s+/g, ' ').trim().toLowerCase();
+
+/**
+ * A trip theme (a tour category) has two pages: the full guide under Safari
+ * Styles and a short page under Experiences. The guide carries the editor's
+ * search title and description from the CMS, unchanged.
+ */
+export const safariStyleSeoText = (theme: ThemeRecord, fallbackName = '') => ({
+  title: titleWithBrand(String(theme.meta_title ?? ''), themeName(theme, fallbackName)),
+  description: toMetaText(theme.meta_description || theme.short_description || theme.description || '', 160)
+});
+
+/**
+ * The short Experiences page is named by its own heading and its section, as
+ * its breadcrumb reads, and described by its own visible intro. So it never
+ * repeats the guide's title or description. If its intro is the same text,
+ * the description lists the trips the page shows. Nothing visible changes.
+ */
+export const experienceSeoText = (
+  theme: ThemeRecord,
+  tripTitles: string[],
+  locale: KnownLocale,
+  fallbackName = ''
+): { title: string; description: string } => {
+  const name = themeName(theme, fallbackName);
+  const guide = safariStyleSeoText(theme, fallbackName);
+  const title = `${name} | ${translateIn(locale, 'nav.experiences')} | ${brandName}`;
+  const trips = tripTitles.map((trip) => String(trip ?? '').trim()).filter(Boolean);
+  const candidates = [
+    toMetaText(theme.description || '', 160),
+    toMetaText(theme.short_description || '', 160),
+    trips.length ? toMetaText(`${name}: ${trips.join(' · ')}`, 160) : ''
+  ];
+  const description = candidates.find((text) => text && !sameText(text, guide.description)) ?? '';
+  return { title, description };
 };
 
 /**

@@ -70,7 +70,7 @@ These pages now load their data on the server, so crawlers and AI assistants get
 - Opening `/tours?page=2` directly renders page 2 on the server.
 - A changed filter resets to page 1, as before.
 - An invalid `?page=` gives page 1; a page past the end gives the last page.
-- The canonical stays `/tours`, because query strings are stripped. Previous/Next stay buttons.
+- Canonical: page 2 onwards names itself (`/tours?page=2`), as Google advises for a paginated series, and its hreflang links carry the same `?page=N`. A page number past the end names the last page. Any other query (filters) keeps `/tours`. Previous/Next stay buttons. (Follow-up of 2026-11-30, `listPageSearch` in `$lib/seo`.)
 - Same look: the link uses the same classes, and the screenshots are identical.
 
 ### 6. Structured data (JSON-LD)

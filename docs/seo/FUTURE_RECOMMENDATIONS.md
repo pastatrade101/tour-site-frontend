@@ -30,10 +30,7 @@ They are ordered by expected impact on crawling and indexing.
 
 ## Needs a decision: content and business
 
-6. **Experiences vs Safari Styles.** `/experiences/[slug]` and `/safari-styles/[slug]` cover the same themes, with matching titles such as "Gorilla Trekking Tours — Bwindi & Volcanoes" and overlapping text. Search engines will pick one of each pair to show. Options:
-   - point one set's canonical at the other
-   - merge them with 301 redirects
-   - make the two clearly different (for example, inspiration vs. how the trip runs).
+6. **Experiences vs Safari Styles.** Done on 2026-11-30 (metadata only): each Experiences page now has its own title and description, so no pair shares a search snippet. The remaining content work (the Honeymoon Safaris guide, two overlapping honeymoon themes, six default headings) is listed in DUPLICATE_CONTENT_REPORT.md.
 
    Any of these changes URLs or content, so it is the owner's call.
 7. **Missing translations.** Some es/sw pages reuse the English description, and some sw destination titles are still English, because no translation is published. With hreflang that is acceptable, but translated text would rank better in those languages. Run the existing translation pass for the new records and review it.

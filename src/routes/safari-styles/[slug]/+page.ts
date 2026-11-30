@@ -5,8 +5,7 @@ import { cachedJson } from '$lib/cache';
 import { failureStatus, missingRecordStatus } from '$lib/notFound';
 import { attachedFaqQuery, generalFaqQuery, mergeFaqs } from '$lib/faqEntities';
 import { DEFAULT_LOCALE, localeFromPath, withLocale } from '$lib/i18n';
-import { toMetaText } from '$lib/richText';
-import { titleWithBrand } from '$lib/seo';
+import { safariStyleSeoText } from '$lib/seo';
 import type { FAQ, Review, ReviewSummary, Tour, TourCategory } from '$lib/types';
 import { shareImageOf } from '$lib/img';
 
@@ -112,8 +111,7 @@ export const load: PageLoad = async ({ fetch, params, url }) => {
     // The shared layout owns the document head. Supplying this in load keeps
     // category metadata in the initial HTML instead of waiting for hydration.
     seo: {
-      title: titleWithBrand(category.meta_title, category.name),
-      description: toMetaText(category.meta_description || category.short_description || category.description || '', 160),
+      ...safariStyleSeoText(category, params.slug),
       ogImage: shareImageOf(category, 'seo_image_url', 'image_url'),
       imageAlt: category.name
     }
