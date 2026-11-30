@@ -38,3 +38,18 @@ Backups: `/root/backups/seo-20261130/` (Caddyfile, compose.yaml, backend.env, fr
 
 - The internal allowance (6,000 calls/min) is one shared ceiling. A coordinated pool of roughly a dozen or more addresses, each held to 120 pages/min, could still empty it with made-up URLs (each costs ~3 uncached lookups). This is far harder than before, when one client could empty the shared 3,000 per 15 minutes. Follow-up: cache the redirect and page-SEO rule tables in the frontend and match paths locally, and add a per-visitor slice at the backend.
 - `SSR_API_CACHE_TTL_MS` (5 s): a CMS save can take up to 5 s to show on a page.
+
+## Follow-up deploy (2026-11-30, frontend `e9c6f47`)
+
+Deployed after the owner said "deploy". Frontend container only; no server configuration changed.
+
+- **Changes:** `/tours?page=N` names itself as canonical (filtered lists keep `/tours`). Experiences pages have their own title and description, so no Experiences / Safari Styles pair shares a search snippet (see `../DUPLICATE_CONTENT_REPORT.md`).
+- **Verified live:**
+  - `/tours?page=2` → canonical `/tours?page=2`; `?page=999` → `?page=6`; `?page=2&category=x` → `/tours`.
+  - `/experiences/private-tanzania-safaris` → "Private Tanzania Safaris | Experiences | Goldfinch Adventures"; the Safari Styles page is unchanged; the German version reads "… | Erlebnisse | …".
+  - One description per page.
+  - Unknown tour: 404.
+  - Both containers healthy on 127.0.0.1 only.
+  - No errors in the frontend log.
+  - Before the deploy, 10 pages were compared locally against live: identical visible text.
+- **Rollback:** `docker tag goldfinch-frontend:pre-seo2-20261130 goldfinch-frontend:latest && cd /root/app/services/goldfinch-backend && docker compose up -d --no-build frontend`. For a lasting rollback, also `git reset --hard 32f389e` in `/root/app/services/goldfinch-frontend`.
