@@ -1,9 +1,12 @@
+import { error } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 import type { Destination, FAQ, Review, ReviewSummary, Tour, TravelStyle } from '$lib/types';
 import { API_URL } from '$lib/config/env';
 import { localeFromPath, withLocale } from '$lib/i18n';
 import { cachedJson } from '$lib/cache';
 import { generalFaqQuery } from '$lib/faqEntities';
+import { translateIn } from '$lib/i18n/ui';
+import type { KnownLocale } from '$lib/i18n';
 
 const items = <T>(r: PromiseSettledResult<{ data?: { items?: T[] } }>) =>
   r.status === 'fulfilled' ? r.value?.data?.items ?? [] : [];
@@ -40,6 +43,11 @@ export const load: PageLoad = async ({ fetch, url }) => {
     cachedJson<{ data?: Record<string, unknown>[] }>(withLocale(`${API_URL}/homepage`, locale), fetch)
   ]);
 
+  // The tour grid is what this page is. If it cannot be loaded, answer 503 so
+  // search engines retry later rather than index an empty list; the sections
+  // below it still fail soft.
+  if (tours.status === 'rejected') error(503, 'Tours temporarily unavailable');
+
   return {
     tours: items<Tour>(tours),
     destinations: items<Destination>(destinations),
@@ -48,6 +56,11 @@ export const load: PageLoad = async ({ fetch, url }) => {
     faqs: items<FAQ>(faqs),
     galleryItems: items<Record<string, unknown>>(gallery),
     travelStyles: items<TravelStyle>(travelStyles),
-    homeSections: homeSections.status === 'fulfilled' ? homeSections.value?.data ?? [] : []
+    homeSections: homeSections.status === 'fulfilled' ? homeSections.value?.data ?? [] : [],
+    // The page's own title and description strings, written once by the root layout.
+    seo: {
+      title: translateIn(locale as KnownLocale, 'pg_tours.seo_title'),
+      description: translateIn(locale as KnownLocale, 'pg_tours.seo_description')
+    }
   };
 };

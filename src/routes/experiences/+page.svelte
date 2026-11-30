@@ -1,37 +1,26 @@
 <script lang="ts">
   import { t } from '$lib/i18n/ui';
-  import { onMount } from 'svelte';
   import { ArrowRight } from '@lucide/svelte';
-  import { api } from '$lib/api/client';
   import { revealHeading, staggeredCardReveal, tilt } from '$lib/animations';
   import EmptyState from '$lib/components/public/EmptyState.svelte';
   import Img from '$lib/components/public/Img.svelte';
-  import LoadingState from '$lib/components/public/LoadingState.svelte';
   import { toMetaText } from '$lib/richText';
+  import type { PageData } from './$types';
 
   type Experience = { name: string; slug: string; description: string; image_url: string; image_url_variants?: unknown };
 
-  let experiences: Experience[] = [];
-  let loading = true;
-
-  onMount(async () => {
-    try {
-      const res = await api.categories.list({ status: 'published', limit: 100 });
-      experiences = (res.data.items as Array<Record<string, unknown>>)
-        .filter((c) => c.slug)
-        .map((c) => ({
-          name: String(c.name ?? c.slug),
-          slug: String(c.slug),
-          description: c.description ? toMetaText(c.description, 170) : '',
-          image_url: c.image_url ? String(c.image_url) : '',
-          image_url_variants: c.image_url_variants
-        }));
-    } catch {
-      experiences = [];
-    } finally {
-      loading = false;
-    }
-  });
+  // Loaded in +page.ts so the list is in the server-rendered HTML.
+  export let data: PageData;
+  let experiences: Experience[];
+  $: experiences = (data.categories ?? [])
+    .filter((c) => c.slug)
+    .map((c) => ({
+      name: String(c.name ?? c.slug),
+      slug: String(c.slug),
+      description: c.description ? toMetaText(c.description, 170) : '',
+      image_url: c.image_url ? String(c.image_url) : '',
+      image_url_variants: c.image_url_variants
+    }));
 </script>
 
 <section class="relative overflow-hidden bg-gradient-to-br from-deep-green via-forest to-deep-green text-white">
@@ -44,9 +33,7 @@
 </section>
 
 <section class="container-shell py-12 md:py-16">
-  {#if loading}
-    <LoadingState message="Loading experiences..." />
-  {:else if experiences.length === 0}
+  {#if experiences.length === 0}
     <EmptyState title={$t('ui.experiences_coming_soon')} message="Tell us what you'd love to do and we'll plan it." />
   {:else}
     <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" use:staggeredCardReveal={{ y: 16, stagger: 0.05 }}>

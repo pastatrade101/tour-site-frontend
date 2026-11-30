@@ -34,11 +34,6 @@
 </script>
 
 <svelte:head>
-  <title>Safari Styles | Goldfinch Adventures</title>
-  <meta
-    name="description"
-    content="Browse Goldfinch safari styles from the live tour-category library and choose the way you want to travel."
-  />
   {#if heroImage}
     <link
       rel="preload"

@@ -2,6 +2,7 @@ import { API_URL } from '$lib/config/env';
 import { cachedJson } from '$lib/cache';
 import { generalFaqQuery } from '$lib/faqEntities';
 import { localeFromPath, withLocale } from '$lib/i18n';
+import { dictionarySeo } from '$lib/seo';
 import type { FAQ, Specialist, Testimonial } from '$lib/types';
 import type { PageLoad } from './$types';
 
@@ -23,6 +24,8 @@ export const load: PageLoad = async ({ fetch, url }) => {
     testimonials: tRes?.data?.items ?? [],
     faqs: fRes?.data?.items ?? [],
     specialists: sRes?.data?.items ?? [],
-    homeSections: hRes?.data ?? []
+    homeSections: hRes?.data ?? [],
+    // "About Us | Goldfinch Adventures" and the page's description string.
+    seo: dictionarySeo(locale, 'nav.about', 'pg_about.meta_description')
   };
 };

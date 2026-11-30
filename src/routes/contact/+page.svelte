@@ -42,13 +42,6 @@
   $: responseTime = settingText(s, 'default_response_time_message');
 </script>
 
-<svelte:head>
-  <title>{$t('nav.contact')} | {siteName}</title>
-  <meta
-    name="description"
-    content="Contact Goldfinch Adventures — message a travel specialist about safaris, Kilimanjaro climbs, gorilla trekking and beach add-ons in East Africa."
-  />
-</svelte:head>
 
 <section class="container-shell py-12 md:py-16">
   <nav class="flex items-center gap-2 text-sm font-medium text-ink/50">

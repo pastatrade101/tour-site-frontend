@@ -23,10 +23,6 @@
   $: destinations = Array.from(new Set(images.map(destName).filter(Boolean)));
 </script>
 
-<svelte:head>
-  <title>{$t('pg_gallery.meta_title')} | {brand.name}</title>
-  <meta name="description" content={$t('pg_gallery.meta_description')} />
-</svelte:head>
 
 <!-- header -->
 <section class="relative isolate overflow-hidden bg-deep-green text-white">

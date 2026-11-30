@@ -25,3 +25,6 @@ npm-debug.log*
 .vscode/
 .DS_Store
 .claude/
+
+# SEO audit output (scripts/seo-audit.mjs)
+seo-reports/

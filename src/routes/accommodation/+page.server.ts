@@ -3,6 +3,7 @@ import { env as publicEnv } from '$env/dynamic/public';
 import type { Lodge } from '$lib/types';
 import { attachResolvedVariantFields, type ImageVariantMap } from '$lib/img';
 import { localeFromPath, withLocale } from '$lib/i18n';
+import { dictionarySeo } from '$lib/seo';
 
 type PaginatedBody<T> = { data?: { items?: T[] } };
 
@@ -64,8 +65,8 @@ export const load: PageServerLoad = async ({ fetch, url }) => {
     const variants = await resolveImageVariants(fetch, base, lodges as Array<Record<string, unknown>>);
     attachResolvedVariantFields(lodges as Array<Record<string, any>>, variants, IMAGE_FIELDS);
 
-    return { lodges };
+    return { lodges, seo: dictionarySeo(locale, 'pg_accommodation.meta_title', 'pg_accommodation.description') };
   } catch {
-    return { lodges: [] as Lodge[] };
+    return { lodges: [] as Lodge[], seo: dictionarySeo(localeFromPath(url.pathname), 'pg_accommodation.meta_title', 'pg_accommodation.description') };
   }
 };

@@ -16,8 +16,11 @@ export async function cachedJson<T = unknown>(url: string, fetchFn: typeof fetch
     if (hit && Date.now() - hit.at < TTL) return hit.data as T;
   }
   const res = await fetchFn(url);
-  if (!res.ok) throw new Error(`Request failed (${res.status}) for ${url}`);
+  if (!res.ok) throw Object.assign(new Error(`Request failed (${res.status}) for ${url}`), { status: res.status });
   const data = (await res.json()) as T;
   if (browser) store.set(url, { data, at: Date.now() });
   return data;
 }
+
+// A load turns the API's 404 into a real 404 page (see notFound.ts).
+export { isNotFound } from './notFound';

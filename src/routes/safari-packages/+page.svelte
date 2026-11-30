@@ -10,10 +10,6 @@
   $: packages = ((data.packages ?? []) as SafariPackage[]).filter((row) => row?.slug && row?.name);
 </script>
 
-<svelte:head>
-  <title>Safari Packages | Goldfinch Adventures</title>
-  <meta name="description" content="Ready-shaped safari packages from Goldfinch Adventures — each one a real route with real days, prices and departure points." />
-</svelte:head>
 
 <section class="bg-surface py-14 md:py-20">
   <div class="container-shell">

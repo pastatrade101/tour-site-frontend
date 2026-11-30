@@ -26,6 +26,7 @@
   import AiAssistButton from '$lib/components/admin/AiAssistButton.svelte';
   import AdminToolbar from '$lib/components/admin/AdminToolbar.svelte';
   import MediaPicker from '$lib/components/admin/MediaPicker.svelte';
+  import SeoPanel from '$lib/components/admin/SeoPanel.svelte';
   import ErrorState from '$lib/components/public/ErrorState.svelte';
   import LoadingState from '$lib/components/public/LoadingState.svelte';
   import ToastStack from '$lib/components/admin/ToastStack.svelte';
@@ -99,6 +100,11 @@
   let specialistOptions: Option[] = [{ label: 'No specialist', value: '' }];
   let travelStyleOptions: Option[] = [];
   let mediaItems: MediaItem[] = [];
+  /** The tour as loaded, for the SEO preview's fallbacks (meta_title, translations). */
+  let loadedTour: Record<string, unknown> = {};
+  /** Address and status as last saved: what is live right now. */
+  let savedSlug = '';
+  let savedStatus = '';
 
   let form = {
     banner_image_url: '',
@@ -304,6 +310,9 @@
     try {
       const response = await api.tours.get(tourId);
       const tour = response.data as Record<string, unknown>;
+      loadedTour = tour;
+      savedSlug = String(tour.slug ?? '');
+      savedStatus = String(tour.status ?? '');
       const tourDestinationIds = Array.isArray(tour.tour_destinations)
         ? (tour.tour_destinations as Array<Record<string, unknown>>)
             .sort((a, b) => Number(a.sort_order ?? 0) - Number(b.sort_order ?? 0))
@@ -804,33 +813,35 @@
           <p class="mt-4 rounded-2xl bg-sand/45 px-4 py-3 text-sm text-ink/60">Loading image options...</p>
         {/if}
 
-        <div class="mt-5 grid gap-4 lg:grid-cols-3">
+        <div class="mt-5 grid gap-4 lg:grid-cols-2">
           <div class="rounded-[8px] border border-ink/10 bg-sand/20 p-4">
             <MediaPicker label="Main image" media={mediaItems} bind:value={form.main_image_url} />
           </div>
           <div class="rounded-[8px] border border-ink/10 bg-sand/20 p-4">
             <MediaPicker label="Banner image" media={mediaItems} bind:value={form.banner_image_url} />
           </div>
-          <div class="rounded-[8px] border border-ink/10 bg-sand/20 p-4">
-            <MediaPicker label="Open Graph image" media={mediaItems} bind:value={form.og_image_url} />
-          </div>
         </div>
+        <p class="mt-3 text-[13px] text-ink/55">The image shown when this tour is shared is set on the SEO tab.</p>
       </section>
 
       </div>
 
       <!-- ── SEO ─────────────────────────────────────────────────────────── -->
       <div class="grid gap-6" class:hidden={activeTab !== 'seo'}>
-      <section class="rounded-[10px] border border-ink/10 bg-surface p-5 shadow-[0_18px_50px_rgba(57,61,50,0.06)]">
-        <div class="flex items-center justify-between">
-          <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-forest/70">SEO</p>
-          <AiAssistButton task="seo_meta" label="Generate SEO" getContext={aiContext} on:apply={(e) => { form.seo_title = e.detail.seo_title || form.seo_title; form.meta_description = e.detail.meta_description || form.meta_description; }} />
-        </div>
-        <div class="mt-5 grid gap-4 md:grid-cols-2">
-          <AdminFormInput label="SEO title" name="seo_title" bind:value={form.seo_title} />
-          <AdminTextArea label="Meta description" name="meta_description" bind:value={form.meta_description} rows={3} />
-        </div>
-      </section>
+      <SeoPanel
+        record={{ ...loadedTour, ...form }}
+        bind:seoTitle={form.seo_title}
+        bind:metaDescription={form.meta_description}
+        bind:shareImage={form.og_image_url}
+        slug={form.slug}
+        status={form.status}
+        {savedSlug}
+        {savedStatus}
+        entityId={mode === 'edit' && tourId ? tourId : null}
+        {mediaItems}
+      >
+        <AiAssistButton slot="actions" task="seo_meta" label="Generate SEO" getContext={aiContext} on:apply={(e) => { form.seo_title = e.detail.seo_title || form.seo_title; form.meta_description = e.detail.meta_description || form.meta_description; }} />
+      </SeoPanel>
       </div>
 
       <!-- ── Translations (saved tours only — needs an id) ────────────────── -->

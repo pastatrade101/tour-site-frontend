@@ -1,3 +1,4 @@
+import { error } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 import { API_URL } from '$lib/config/env';
 import { cachedJson } from '$lib/cache';
@@ -17,7 +18,9 @@ export const load: PageLoad = async ({ fetch, url }) => {
     );
     categories = body.data?.items ?? [];
   } catch {
-    categories = [];
+    // The category list is what this page is. If it cannot be loaded, answer
+    // 503 so search engines retry later rather than index an empty hub.
+    error(503, 'Travel Journal temporarily unavailable');
   }
   return {
     categories,

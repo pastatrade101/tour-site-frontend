@@ -419,12 +419,27 @@
         ...(heroImage ? { image: cdnUrl(heroImage) } : {}),
         ...(tour.price_from
           ? {
+              // A "from" price, as the page shows it: the lowest per-person
+              // figure, confirmed in a quotation. No availability is stated —
+              // the page makes no such promise.
               offers: {
-                '@type': 'Offer',
-                price: tour.price_from,
+                '@type': 'AggregateOffer',
+                lowPrice: tour.price_from,
                 priceCurrency: tour.currency ?? 'USD',
-                availability: tour.is_available === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
                 url: `${origin}/tours/${tour.slug}`
+              }
+            }
+          : {}),
+        // The day-by-day titles shown on the page, as the package pages already do.
+        ...(itineraryDays.length
+          ? {
+              itinerary: {
+                '@type': 'ItemList',
+                itemListElement: itineraryDays.map((day, i) => ({
+                  '@type': 'ListItem',
+                  position: i + 1,
+                  name: day.title ?? `Day ${day.day_number ?? i + 1}`
+                }))
               }
             }
           : {}),

@@ -2,15 +2,15 @@
   import { t } from '$lib/i18n/ui';
   import { onMount } from 'svelte';
   import { ArrowRight, Check, Sparkles } from '@lucide/svelte';
-  import { browser } from '$app/environment';
   import { page } from '$app/stores';
   import { api } from '$lib/api/client';
-  import { getTravelStyle, localizeTravelStyle, TRAVEL_STYLES, type TravelStyle as TravelStyleConfig } from '$lib/data/travel-styles';
+  import { getTravelStyle, localizeTravelStyle, type TravelStyle as TravelStyleConfig } from '$lib/data/travel-styles';
   import JsonLd from '$lib/components/public/JsonLd.svelte';
   import RichText from '$lib/components/public/RichText.svelte';
   import TourCard from '$lib/components/public/TourCard.svelte';
   import { breadcrumbLd } from '$lib/seo';
   import type { TravelStyle, Tour } from '$lib/types';
+  import type { PageData } from './$types';
 
   type NormStyle = {
     slug: string;
@@ -24,16 +24,18 @@
 
   $: origin = $page.url.origin;
 
+  // Loaded in +page.ts so the style is in the server-rendered HTML.
+  export let data: PageData;
+
   let style: NormStyle | null = null;
   // API style when the CMS answers; otherwise the static config, resolved
   // through $t reactively so the fallback copy follows the active locale.
-  let apiStyle: NormStyle | null = null;
-  let fallbackConfig: TravelStyleConfig | null = null;
+  let apiStyle: NormStyle | null;
+  let fallbackConfig: TravelStyleConfig | null;
   // `nameKey` marks a static-config entry whose name is translated at render.
   type OtherStyle = { slug: string; name: string; nameKey?: string };
-  let others: OtherStyle[] = [];
+  let others: OtherStyle[];
   let featured: Tour[] = [];
-  let loaded = false;
 
   const promises = (value: string | null | undefined) => String(value ?? '').split('\n').map((item) => item.trim()).filter(Boolean);
 
@@ -57,31 +59,9 @@
   $: toursHref = style?.persona ? `/tours?persona=${style.persona}` : '/tours';
   $: planHref = `/plan-my-trip${style?.persona ? `?persona=${style.persona}` : ''}`;
 
-  const loadStyle = async (slug: string) => {
-    loaded = false;
-    try {
-      const res = await api.travelStyles.get(slug);
-      apiStyle = fromApi(res.data);
-      fallbackConfig = null;
-    } catch {
-      // fall back to static config
-      apiStyle = null;
-      fallbackConfig = getTravelStyle(slug) ?? null;
-    }
-    try {
-      const list = await api.travelStyles.list({ status: 'published', limit: 100 });
-      const items = list.data.items as TravelStyle[];
-      others = (items.length ? items.map((s): OtherStyle => ({ slug: s.slug, name: s.name })) : TRAVEL_STYLES.map((s): OtherStyle => ({ slug: s.slug, name: '', nameKey: s.nameKey })))
-        .filter((s) => s.slug !== slug)
-        .slice(0, 3);
-    } catch {
-      others = TRAVEL_STYLES.filter((s) => s.slug !== slug).slice(0, 3).map((s): OtherStyle => ({ slug: s.slug, name: '', nameKey: s.nameKey }));
-    }
-    loaded = true;
-  };
-
-  $: slug = $page.params.slug ?? '';
-  $: if (browser && slug) void loadStyle(slug);
+  $: apiStyle = data.record ? fromApi(data.record as TravelStyle) : null;
+  $: fallbackConfig = data.record ? null : (data.builtInSlug ? getTravelStyle(data.builtInSlug) ?? null : null);
+  $: others = (data.others ?? []) as OtherStyle[];
 
   onMount(async () => {
     try {
@@ -174,7 +154,7 @@
       </div>
     </div>
   </section>
-{:else if loaded}
+{:else}
   <section class="container-shell py-20 text-center">
     <h1 class="text-2xl font-bold text-heading">{$t('ui.travel_style_not_found')}</h1>
     <a class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-forest hover:text-heading" href="/travel-styles">{$t('ui.all_travel_styles')}<ArrowRight size={16} /></a>

@@ -9,7 +9,7 @@
   import { ArrowRight, ArrowUpRight, Award, Binoculars, Building2, CalendarDays, ChevronRight, Gem, Heart, MapPin, Plane, Sparkles, Users } from '@lucide/svelte';
   import { page } from '$app/stores';
   import { fadeUpOnScroll, staggeredCardReveal } from '$lib/animations';
-  import { imgUrl, sourceFor, srcsetFor, variantSrc, variantsOf } from '$lib/img';
+  import { cdnUrl, imgUrl, sourceFor, srcsetFor, variantSrc, variantsOf } from '$lib/img';
   import JsonLd from '$lib/components/public/JsonLd.svelte';
   import CompareButton from '$lib/components/public/compare/CompareButton.svelte';
   import { thumbImage } from '$lib/compare/shared';
@@ -119,9 +119,20 @@
   ].filter((row) => row[1]);
 
   $: origin = $page.url.origin;
-  $: title = lodge?.seo_title || lodge?.meta_title || lodge?.name || 'Stay';
-  $: description = toMetaText(lodge?.meta_description || lodge?.why_we_recommend || lodge?.description || '', 170);
   $: whySnippet = toMetaText(lodge?.why_we_recommend || '', 240);
+  // The property itself, described with what this page shows: its name, the
+  // description, the hero photo and the destination it is in. It is a place
+  // we recommend and book, not one we own — so no provider or brand is claimed.
+  $: lodgingLd = lodge?.name
+    ? {
+        '@type': 'LodgingBusiness',
+        name: lodge.name,
+        url: `${origin}/accommodation/${lodge.slug}`,
+        ...(lodge.description ? { description: toMetaText(lodge.description, 300) } : {}),
+        ...(data.seo?.ogImage ? { image: cdnUrl(data.seo.ogImage) } : {}),
+        ...(place ? { containedInPlace: { '@type': 'Place', name: place } } : {})
+      }
+    : null;
   $: planHref = `/plan-my-trip?${new URLSearchParams({
     stay: lodge?.slug ?? '',
     stay_name: lodge?.name ?? '',
@@ -132,11 +143,9 @@
 </script>
 
 <svelte:head>
-  <title>{title} | Goldfinch Adventures</title>
-  {#if description}<meta name="description" content={description} />{/if}
-  {#if lodge?.indexable === false}<meta name="robots" content="noindex, nofollow" />{/if}
+  <!-- Title, description, robots and share image are written by the root
+       layout from this page's load data (`seo`, `lodge.indexable`). -->
   {#if heroImage}
-    <meta property="og:image" content={imgUrl(heroImage, 1200, 72)} />
     <link
       rel="preload"
       as="image"
@@ -156,6 +165,7 @@
     { name: lodge?.name ?? 'Stay', path: `/accommodation/${lodge?.slug ?? ''}` }
   ])}
 />
+{#if lodgingLd}<JsonLd data={lodgingLd} />{/if}
 
 <!-- ── hero ─────────────────────────────────────────────────────────────── -->
 <section data-hero class="relative flex min-h-[70svh] items-end overflow-hidden bg-deep-green text-white md:min-h-[78vh]">

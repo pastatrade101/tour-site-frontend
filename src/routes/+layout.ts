@@ -31,5 +31,23 @@ export const load: LayoutLoad = async ({ fetch, url }) => {
   ]);
   const rawDefaultOgImage = publicSettings.default_og_image_url;
   const defaultOgImage = typeof rawDefaultOgImage === 'string' ? rawDefaultOgImage.trim() : '';
-  return { locale, languages, seoOverride, defaultOgImage };
+  const text = (key: string) => (typeof publicSettings[key] === 'string' ? (publicSettings[key] as string).trim() : '');
+  const webAddress = (key: string) => (/^https:\/\/[^\s]+$/i.test(text(key)) ? text(key) : '');
+  // The company facts the footer shows, for the organisation's structured
+  // data. Only what Settings holds is used; an empty setting is left out.
+  // (support_email / support_phone are not used: they hold placeholders.)
+  const organization = {
+    legalName: text('company_name'),
+    email: text('contact_email'),
+    telephone: text('contact_phone'),
+    streetAddress: text('contact_address') || text('office_address'),
+    city: text('city'),
+    country: text('country'),
+    mapsUrl: webAddress('google_maps_url'),
+    sameAs: ['facebook_url', 'instagram_url', 'youtube_url', 'tiktok_url', 'linkedin_url', 'tripadvisor_url'].map(webAddress).filter(Boolean)
+  };
+  // The site-wide fallbacks an editor set in Settings → SEO, for any page
+  // that does not supply its own title and description.
+  const seoDefaults = { title: text('default_meta_title'), description: text('default_meta_description') };
+  return { locale, languages, seoOverride, defaultOgImage, organization, seoDefaults };
 };

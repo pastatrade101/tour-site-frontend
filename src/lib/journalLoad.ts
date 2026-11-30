@@ -3,8 +3,10 @@
  * shared by /blog/[slug] (categories, and articles at their old address) and
  * /blog/[category]/[slug] (articles).
  */
+import { error } from '@sveltejs/kit';
 import { API_URL } from '$lib/config/env';
 import { cachedJson } from '$lib/cache';
+import { failureStatus, isNotFound, missingRecordStatus } from '$lib/notFound';
 import { withLocale, type KnownLocale } from '$lib/i18n';
 import { translateIn } from '$lib/i18n/ui';
 import { shareImageOf } from '$lib/img';
@@ -27,8 +29,23 @@ const maybe = async <T>(url: string, fetchFn: Fetch): Promise<T | null> => {
 const list = async <T>(url: string, fetchFn: Fetch): Promise<T[]> =>
   (await maybe<{ items?: T[] }>(url, fetchFn))?.items ?? [];
 
+/**
+ * The page's own record: null only when the API answered that there is no such
+ * record (the page then 404s). A busy, throttled or unreachable API answers 503,
+ * so search engines retry later instead of dropping a real article.
+ */
+const record = async <T>(url: string, fetchFn: Fetch): Promise<T | null> => {
+  try {
+    const body = await cachedJson<{ data?: T }>(url, fetchFn);
+    return body.data ?? null;
+  } catch (cause) {
+    if (isNotFound(cause)) return null;
+    error(missingRecordStatus(failureStatus(cause)), 'Travel Journal temporarily unavailable');
+  }
+};
+
 export const loadJournalCategory = async (slug: string, locale: KnownLocale, fetchFn: Fetch) => {
-  const category = await maybe<BlogCategory>(withLocale(`${API_URL}/blog-categories/${encodeURIComponent(slug)}`, locale), fetchFn);
+  const category = await record<BlogCategory>(withLocale(`${API_URL}/blog-categories/${encodeURIComponent(slug)}`, locale), fetchFn);
   if (!category) return null;
   const comingSoon = !category.published_posts;
   const [posts, others] = await Promise.all([
@@ -58,7 +75,7 @@ export const loadJournalCategory = async (slug: string, locale: KnownLocale, fet
 };
 
 export const loadJournalArticle = async (slug: string, locale: KnownLocale, fetchFn: Fetch) => {
-  const post = await maybe<BlogPost>(withLocale(`${API_URL}/blog/${encodeURIComponent(slug)}`, locale), fetchFn);
+  const post = await record<BlogPost>(withLocale(`${API_URL}/blog/${encodeURIComponent(slug)}`, locale), fetchFn);
   if (!post) return null;
   let related = (post.related ?? []).filter((item) => item.id !== post.id);
   // Nothing picked by the editor: offer the newest articles from the same category.

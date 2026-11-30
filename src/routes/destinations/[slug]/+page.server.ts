@@ -1,3 +1,5 @@
+import { error } from '@sveltejs/kit';
+import { missingRecordStatus } from '$lib/notFound';
 import type { PageServerLoad } from './$types';
 import { env as publicEnv } from '$env/dynamic/public';
 import { localeFromPath, withLocale } from '$lib/i18n';
@@ -64,12 +66,21 @@ export const load: PageServerLoad = async ({ fetch, params, url }) => {
   const base = apiBase(url.origin);
 
   let destination: Destination | null = null;
+  let status = 0;
   try {
     const res = await fetch(withLocale(`${base}/destinations/${params.slug}`, locale));
+    status = res.status;
     if (res.ok) destination = ((await res.json()) as { data?: Destination }).data ?? null;
   } catch {
     // Fail soft: the component keeps its own loading and error handling.
     destination = null;
+  }
+  // No such destination: a real 404, not a 200 "not found" page. A busy,
+  // throttled or unreachable API is a 503, so search engines come back later
+  // instead of indexing an empty page.
+  if (!destination) {
+    const code = missingRecordStatus(status);
+    error(code, code === 404 ? 'Destination not found' : 'Destination temporarily unavailable');
   }
 
   return {

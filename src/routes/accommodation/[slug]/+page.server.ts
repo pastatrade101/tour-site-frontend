@@ -2,7 +2,10 @@ import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { env as publicEnv } from '$env/dynamic/public';
 import type { Lodge, Tour } from '$lib/types';
-import { attachResolvedVariantFields, type ImageVariantMap } from '$lib/img';
+import { attachResolvedVariantFields, shareImageOf, type ImageVariantMap } from '$lib/img';
+import { toMetaText } from '$lib/richText';
+import { titleWithBrand } from '$lib/seo';
+import { missingRecordStatus } from '$lib/notFound';
 import { localeFromPath, withLocale } from '$lib/i18n';
 
 type Body<T> = { data?: T };
@@ -46,14 +49,22 @@ export const load: PageServerLoad = async ({ fetch, params, url }) => {
   const locale = localeFromPath(url.pathname);
 
   let lodge: Lodge | null = null;
+  let apiStatus = 0;
   try {
     const res = await fetch(withLocale(`${base}/lodges/${params.slug}`, locale));
+    apiStatus = res.status;
     if (res.ok) lodge = ((await res.json()) as Body<Lodge>).data ?? null;
   } catch {
     lodge = null;
   }
 
-  if (!lodge) throw error(404, 'Stay not found');
+  // Only the API saying there is no such stay makes a 404. A busy, throttled or
+  // unreachable API answers 503, so search engines come back later instead of
+  // dropping a real page from their index.
+  if (!lodge) {
+    const status = missingRecordStatus(apiStatus);
+    throw error(status, status === 404 ? 'Stay not found' : 'Stay temporarily unavailable');
+  }
 
   // Siblings for the "other places to stay" rail — fetched fail-soft so a slow
   // or broken list never takes the detail page down with it.
@@ -105,5 +116,16 @@ export const load: PageServerLoad = async ({ fetch, params, url }) => {
   attachResolvedVariantFields(related as Array<Record<string, any>>, imageVariants, ['hero_image_url', 'image_url', 'cover_image_url']);
   attachResolvedVariantFields(safaris as Array<Record<string, any>>, imageVariants, ['main_image_url', 'banner_image_url']);
 
-  return { lodge, related, safaris, availableLocales: (lodge as { available_locales?: string[] }).available_locales ?? ['en'] };
+  // The head the page used to write itself, now written once by the root
+  // layout: SEO title or name, a short description, and the hero photo (the
+  // gallery cover when one is set, as on the page).
+  const cover = (lodge.images ?? []).find((image) => image.is_cover) ?? (lodge.images ?? [])[0];
+  const seo = {
+    title: titleWithBrand(lodge.seo_title || lodge.meta_title, lodge.name || 'Stay'),
+    description: toMetaText(lodge.meta_description || lodge.why_we_recommend || lodge.description || '', 170),
+    ogImage: cover?.image_url ? shareImageOf(cover as Record<string, unknown>, 'image_url') : shareImageOf(lodge as Record<string, unknown>, 'hero_image_url', 'image_url', 'cover_image_url'),
+    imageAlt: lodge.name
+  };
+
+  return { lodge, related, safaris, seo, availableLocales: (lodge as { available_locales?: string[] }).available_locales ?? ['en'] };
 };

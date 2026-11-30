@@ -1,56 +1,18 @@
 <script lang="ts">
   import { t } from '$lib/i18n/ui';
-  import { onMount } from 'svelte';
   import { ArrowRight } from '@lucide/svelte';
-  import { api } from '$lib/api/client';
   import { revealHeading, staggeredCardReveal } from '$lib/animations';
   import { currency, formatUsd } from '$lib/currency';
-  import { DESTINATION_SCORES, getDestinationScores, topDimension, type DestinationScores } from '$lib/data/destination-scores';
+  import { topDimension, type DestinationScores } from '$lib/data/destination-scores';
   import Img from '$lib/components/public/Img.svelte';
   import ScoreBars from '$lib/components/public/ScoreBars.svelte';
   import type { Destination } from '$lib/types';
+  import type { PageData } from './$types';
 
   type Row = { slug: string; name: string; image: string; scores: DestinationScores; record?: Destination };
-  let rows: Row[] = [];
-
-  // Build scores from the destination's own fields; fall back to static config.
-  const scoresFor = (d: Destination): DestinationScores | undefined => {
-    const has =
-      d.score_wildlife != null || d.score_luxury != null || d.score_family != null ||
-      d.score_photography != null || d.score_adventure != null;
-    if (has) {
-      return {
-        wildlife: Number(d.score_wildlife ?? 0),
-        luxury: Number(d.score_luxury ?? 0),
-        family: Number(d.score_family ?? 0),
-        photography: Number(d.score_photography ?? 0),
-        adventure: Number(d.score_adventure ?? 0),
-        budgetFromUsd: d.score_budget_from != null ? Number(d.score_budget_from) : undefined
-      };
-    }
-    return getDestinationScores(d.slug);
-  };
-
-  onMount(async () => {
-    try {
-      const res = await api.destinations.list({ status: 'published', limit: 100 });
-      rows = (res.data.items as Destination[])
-        .map((d) => ({ d, scores: scoresFor(d) }))
-        .filter((x): x is { d: Destination; scores: DestinationScores } => Boolean(x.d.slug && x.scores))
-        .map(({ d, scores }) => ({ slug: d.slug, name: d.name, image: d.main_image_url || d.image_url || d.banner_image_url || '', scores, record: d }));
-    } catch {
-      rows = [];
-    }
-    // Fallback to the config keys if the API returned nothing scored.
-    if (!rows.length) {
-      rows = Object.entries(DESTINATION_SCORES).map(([slug, scores]) => ({
-        slug,
-        name: slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
-        image: '',
-        scores
-      }));
-    }
-  });
+  // Worked out in +page.ts so the ratings are in the server-rendered HTML.
+  export let data: PageData;
+  $: rows = (data.rows ?? []) as Row[];
 </script>
 
 <section class="relative overflow-hidden bg-gradient-to-br from-deep-green via-forest to-deep-green text-white">

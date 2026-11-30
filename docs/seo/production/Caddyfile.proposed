@@ -1,0 +1,64 @@
+# Goldfinch Adventures: Caddy configuration. PROPOSED 2026-11-30, not applied.
+# Review with PRODUCTION_CHANGE_REVIEW.md. Differences from Caddyfile.current:
+#
+#  1. http://www.goldfinch-adventures.com now redirects once, straight to
+#     https://goldfinch-adventures.com (it used to go 308 -> https://www -> 301).
+#  2. The website's private server-to-server headers are removed from every
+#     request that arrives from the internet, before it reaches either app.
+#  3. Public API JSON is compressed (zstd or gzip). Only GET requests to the
+#     public content routes, without an Authorization header, qualify: the same
+#     answers the API already caches and shares between all visitors. Logged-in
+#     (CMS), trip-portal, booking and AI responses stay uncompressed.
+#
+# Pages, sitemap, robots.txt and scripts are already compressed by the website
+# server (Brotli/gzip). Caddy never compresses a response that already has a
+# Content-Encoding, so nothing is compressed twice.
+
+(strip_internal_headers) {
+	request_header -X-Goldfinch-Internal-Key
+	request_header -X-Goldfinch-Client-Ip
+}
+
+(public_api_json) {
+	@publicApiJson {
+		method GET
+		header !Authorization
+		path /api/tours /api/tours/* /api/tour-inclusions /api/tour-inclusions/* /api/tour-exclusions /api/tour-exclusions/* /api/tour-images /api/tour-images/*
+		path /api/itineraries /api/itineraries/* /api/pricing-options /api/pricing-options/* /api/categories /api/categories/* /api/translations /api/translations/*
+		path /api/destinations /api/destinations/* /api/lodges /api/lodges/* /api/activities /api/activities/* /api/trip-points /api/trip-points/*
+		path /api/safety-topics /api/safety-topics/* /api/travel-styles /api/travel-styles/* /api/safari-packages /api/safari-packages/* /api/comparisons /api/comparisons/*
+		path /api/blog /api/blog/* /api/blog-categories /api/blog-categories/* /api/blog-topic-groups /api/blog-topic-groups/* /api/gallery /api/gallery/*
+		path /api/testimonials /api/testimonials/* /api/specialists /api/specialists/* /api/faqs /api/faqs/* /api/homepage /api/homepage/*
+		path /api/public /api/public/* /api/branding /api/branding/* /api/reviews /api/reviews/* /api/migration-calendar /api/migration-calendar/*
+		path /api/redirects /api/redirects/* /api/page-seo /api/page-seo/*
+	}
+	encode @publicApiJson zstd gzip {
+		minimum_length 1024
+		match {
+			header Content-Type application/json*
+		}
+	}
+}
+
+goldfinch-adventures.com {
+	import strip_internal_headers
+	import public_api_json
+
+	@api path /api /api/*
+	handle @api {
+		reverse_proxy 127.0.0.1:5000
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}
+
+www.goldfinch-adventures.com, http://www.goldfinch-adventures.com {
+	redir https://goldfinch-adventures.com{uri} permanent
+}
+
+api.goldfinch-adventures.com {
+	import strip_internal_headers
+	import public_api_json
+	reverse_proxy 127.0.0.1:5000
+}

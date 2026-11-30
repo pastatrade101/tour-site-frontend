@@ -1,0 +1,17 @@
+goldfinch-adventures.com {
+	@api path /api /api/*
+	handle @api {
+		reverse_proxy 127.0.0.1:5000
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}
+
+www.goldfinch-adventures.com {
+	redir https://goldfinch-adventures.com{uri} permanent
+}
+
+api.goldfinch-adventures.com {
+	reverse_proxy 127.0.0.1:5000
+}

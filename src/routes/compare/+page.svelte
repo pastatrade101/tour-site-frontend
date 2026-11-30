@@ -1,8 +1,6 @@
 <script lang="ts">
   import { t } from '$lib/i18n/ui';
-  import { onMount } from 'svelte';
   import { ArrowRight } from '@lucide/svelte';
-  import { api } from '$lib/api/client';
   import { revealHeading, staggeredCardReveal, tilt } from '$lib/animations';
   import { KINDS } from '$lib/compare/kinds';
   import { COMPARE_KINDS, type CompareKind } from '$lib/compare/model';
@@ -10,10 +8,16 @@
   import { COMPARISONS } from '$lib/data/comparisons';
   import { toMetaText } from '$lib/richText';
   import type { Comparison } from '$lib/types';
+  import type { PageData } from './$types';
 
   type Card = { slug: string; eyebrow: string; title: string; intro: string };
 
-  let items: Card[] = COMPARISONS.map((c) => ({ slug: c.slug, eyebrow: c.eyebrow, title: c.title, intro: c.intro }));
+  // Loaded in +page.ts; the built-in comparisons stand in when the CMS has none.
+  export let data: PageData;
+  let items: Card[];
+  $: items = data.comparisons?.length
+    ? (data.comparisons as Comparison[]).map((c) => ({ slug: c.slug, eyebrow: c.eyebrow ?? '', title: c.title, intro: toMetaText(c.intro ?? '', 170) }))
+    : COMPARISONS.map((c) => ({ slug: c.slug, eyebrow: c.eyebrow, title: c.title, intro: c.intro }));
 
   // The side-by-side tool: one entry per category, opening on whatever the visitor has already picked in it.
   const TOOL_TEXT: Record<CompareKind, string> = {
@@ -23,15 +27,6 @@
     guides: 'compare.hub_guides_text'
   };
 
-  onMount(async () => {
-    try {
-      const res = await api.comparisons.list({ status: 'published', limit: 100 });
-      const rows = res.data.items as Comparison[];
-      if (rows.length) items = rows.map((c) => ({ slug: c.slug, eyebrow: c.eyebrow ?? '', title: c.title, intro: toMetaText(c.intro ?? '', 170) }));
-    } catch {
-      // keep config fallback
-    }
-  });
 </script>
 
 <section class="relative overflow-hidden bg-gradient-to-br from-deep-green via-forest to-deep-green text-white">

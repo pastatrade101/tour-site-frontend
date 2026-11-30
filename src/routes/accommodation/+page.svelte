@@ -191,8 +191,6 @@
 </script>
 
 <svelte:head>
-  <title>{title} | Goldfinch Adventures</title>
-  <meta name="description" content={description} />
   {#if heroImage}
     <link
       rel="preload"

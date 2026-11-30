@@ -72,10 +72,10 @@
           ...(linkedTour?.price_from
             ? {
                 offers: {
-                  '@type': 'Offer',
-                  price: linkedTour.price_from,
+                  // A "from" price, as the page shows it; no availability promise.
+                  '@type': 'AggregateOffer',
+                  lowPrice: linkedTour.price_from,
                   priceCurrency: linkedTour.currency ?? 'USD',
-                  availability: linkedTour.is_available === false ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
                   url: canonical
                 }
               }
@@ -118,13 +118,9 @@
       : null;
 </script>
 
-<svelte:head>
-  {#if !indexable}
-    <!-- Paired with the sitemap, which drops the same rows. A noindex tag on a
-         page the sitemap still advertises is worse than neither. -->
-    <meta name="robots" content="noindex, nofollow" />
-  {/if}
-</svelte:head>
+<!-- robots: the root layout writes "noindex, nofollow" from package.indexable
+     (paired with the sitemap, which drops the same rows); a second tag here
+     only duplicated it. -->
 
 {#if touristTripLd}<JsonLd data={touristTripLd} />{/if}
 {#if faqStructured}<JsonLd data={faqStructured} />{/if}

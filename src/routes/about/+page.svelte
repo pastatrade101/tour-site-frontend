@@ -89,10 +89,6 @@
   $: activeT = testimonials.length ? testimonials[((tIndex % testimonials.length) + testimonials.length) % testimonials.length] : null;
 </script>
 
-<svelte:head>
-  <title>{$t('nav.about')} | {brand.name}</title>
-  <meta name="description" content={$t('pg_about.meta_description')} />
-</svelte:head>
 
 <!-- ── Hero ─────────────────────────────────────────────────────────────── -->
 <section class="relative isolate overflow-hidden bg-deep-green text-white">

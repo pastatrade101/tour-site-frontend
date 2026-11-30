@@ -183,10 +183,22 @@
   const personaTags = (t: Tour) => t.persona_tags ?? [];
   // ── Paging over the filtered result set ──────────────────────────────────
   const PER_PAGE = 12;
-  let pageNum = 1;
-  // Any change to the filters/sort collapses back to the first page.
+  // The page numbers are links (?page=2) so crawlers can reach every tour on
+  // this list, not only the first twelve. An address with ?page= opens on
+  // that page; clicking a number still changes page in place, as before.
+  const pageFromUrl = (value: string | null) => {
+    const n = Number(value);
+    return Number.isSafeInteger(n) && n > 1 ? n : 1;
+  };
+  let pageNum = pageFromUrl($page.url.searchParams.get('page'));
+  // Any change to the filters/sort collapses back to the first page. The
+  // filter ranges settle once after mounting; that first value is not a change.
   $: filterSignature = `${searchTerm}|${destSlug}|${persona}|${[...urlCategories].join(',')}|${selectedTiers.join(',')}|${popularOnly}|${lengthLo}-${lengthHi}|${priceLo}-${priceHi}|${sort}`;
-  $: if (filterSignature) pageNum = 1;
+  let settledSignature: string | null = null;
+  $: if (rangesReady) {
+    if (settledSignature !== null && filterSignature !== settledSignature) pageNum = 1;
+    settledSignature = filterSignature;
+  }
   $: totalPages = Math.max(1, Math.ceil(sorted.length / PER_PAGE));
   $: safePage = Math.min(pageNum, totalPages);
   $: paged = sorted.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE);
@@ -220,7 +232,10 @@
 
   const writeUrl = (changes: Record<string, string | null>) => {
     trackEvent('tour_filter_used', { metadata: { filters: Object.keys(changes) } });
-    const next = withParams(changes).toString();
+    const nextParams = withParams(changes);
+    // A filter change starts again on the first page.
+    nextParams.delete('page');
+    const next = nextParams.toString();
     replaceState(`${$page.url.pathname}${next ? `?${next}` : ''}${$page.url.hash}`, {
       ...$page.state,
       tourFilters: next
@@ -266,11 +281,6 @@
   $: destName = destinationOptions.find((d) => d.slug === destSlug)?.name ?? destSlug;
   $: featuredVisible = sorted.filter((t) => t.is_featured || t.is_popular).length;
 </script>
-
-<svelte:head>
-  <title>{$t('pg_tours.seo_title')}</title>
-  <meta name="description" content={$t('pg_tours.seo_description')} />
-</svelte:head>
 
 <section data-hero class="relative isolate min-h-[390px] overflow-hidden bg-deep-green text-savanna md:min-h-[460px]">
   {#if heroSlides.length}
@@ -500,18 +510,18 @@
 
               {#each Array(totalPages) as _, i}
                 {@const n = i + 1}
-                <button
-                  type="button"
+                <a
+                  href={n === 1 ? $page.url.pathname : `?page=${n}`}
                   class={`grid h-10 min-w-[40px] place-items-center rounded-[8px] border px-2 text-sm font-bold transition ${
                     n === safePage
                       ? 'border-goldfinch-gold bg-goldfinch-gold text-heading'
                       : 'border-ink/15 bg-surface text-ink/70 hover:border-goldfinch-gold/50'
                   }`}
                   aria-current={n === safePage ? 'page' : undefined}
-                  on:click={() => goToPage(n)}
+                  on:click|preventDefault={() => goToPage(n)}
                 >
                   {n}
-                </button>
+                </a>
               {/each}
 
               <button

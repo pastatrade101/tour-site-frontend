@@ -1,17 +1,16 @@
 <script lang="ts">
   import { t } from '$lib/i18n/ui';
   import { ArrowRight, Sparkles } from '@lucide/svelte';
-  import { browser } from '$app/environment';
   import { page } from '$app/stores';
-  import { api } from '$lib/api/client';
   import { revealHeading } from '$lib/animations';
-  import { COMPARISONS, getComparison } from '$lib/data/comparisons';
+  import { getComparison } from '$lib/data/comparisons';
   import Img from '$lib/components/public/Img.svelte';
   import FAQAccordion from '$lib/components/public/FAQAccordion.svelte';
   import JsonLd from '$lib/components/public/JsonLd.svelte';
   import RichText from '$lib/components/public/RichText.svelte';
   import { breadcrumbLd, faqLd } from '$lib/seo';
   import type { Comparison } from '$lib/types';
+  import type { PageData } from './$types';
 
   type NormCmp = {
     slug: string;
@@ -38,9 +37,9 @@
   };
   $: ctaHref = cmp ? withTopic(cmp.cta.href, cmp.title) : '/plan-my-trip';
 
-  let cmp: NormCmp | null = null;
-  let others: { slug: string; eyebrow: string; title: string }[] = [];
-  let loaded = false;
+  // Loaded in +page.ts so the comparison is in the server-rendered HTML.
+  export let data: PageData;
+  const loaded = true;
 
   const fromApi = (c: Comparison): NormCmp => ({
     slug: c.slug,
@@ -55,31 +54,16 @@
     faqs: c.faqs ?? []
   });
 
-  const loadCmp = async (slug: string) => {
-    loaded = false;
-    try {
-      const res = await api.comparisons.get(slug);
-      cmp = fromApi(res.data);
-    } catch {
-      const cfg = getComparison(slug);
-      cmp = cfg
-        ? { slug: cfg.slug, eyebrow: cfg.eyebrow, title: cfg.title, intro: cfg.intro, a: cfg.a, b: cfg.b, dimensions: cfg.dimensions, verdict: cfg.verdict, cta: cfg.cta, faqs: cfg.faqs }
-        : null;
-    }
-    try {
-      const list = await api.comparisons.list({ status: 'published', limit: 100 });
-      const rows = list.data.items as Comparison[];
-      others = (rows.length ? rows.map((c) => ({ slug: c.slug, eyebrow: c.eyebrow ?? '', title: c.title })) : COMPARISONS.map((c) => ({ slug: c.slug, eyebrow: c.eyebrow, title: c.title })))
-        .filter((c) => c.slug !== slug)
-        .slice(0, 2);
-    } catch {
-      others = COMPARISONS.filter((c) => c.slug !== slug).slice(0, 2).map((c) => ({ slug: c.slug, eyebrow: c.eyebrow, title: c.title }));
-    }
-    loaded = true;
+  // The CMS record when it answered, otherwise the built-in comparison.
+  const fromConfig = (slug: string | null): NormCmp | null => {
+    const cfg = slug ? getComparison(slug) : undefined;
+    return cfg
+      ? { slug: cfg.slug, eyebrow: cfg.eyebrow, title: cfg.title, intro: cfg.intro, a: cfg.a, b: cfg.b, dimensions: cfg.dimensions, verdict: cfg.verdict, cta: cfg.cta, faqs: cfg.faqs }
+      : null;
   };
-
-  $: slug = $page.params.slug ?? '';
-  $: if (browser && slug) void loadCmp(slug);
+  let cmp: NormCmp | null;
+  $: cmp = data.record ? fromApi(data.record as Comparison) : fromConfig(data.builtInSlug);
+  $: others = data.others ?? [];
 </script>
 
 {#if cmp}

@@ -1205,12 +1205,6 @@
 
 <svelte:window on:keydown={saveKeydown} />
 
-<svelte:head>
-  <title>{$t('cta.plan_my_trip')} — {$t('pg_plan_my_trip.meta_title')} | {brand.name}</title>
-  <meta name="description" content={$t('pg_plan_my_trip.meta_description')} />
-  <meta property="og:title" content="{$t('cta.plan_my_trip')} — {brand.name}" />
-  <meta property="og:description" content={$t('pg_plan_my_trip.og_description')} />
-</svelte:head>
 
 <!-- No hero: the planner is the page. The heading stays for search engines and
      screen readers, out of sight. -->

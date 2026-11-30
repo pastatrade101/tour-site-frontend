@@ -1,6 +1,5 @@
 <script lang="ts">
   import { t } from '$lib/i18n/ui';
-  import { onMount } from 'svelte';
   import {
     ArrowRight,
     FileCheck,
@@ -14,14 +13,13 @@
     TriangleAlert
   } from '@lucide/svelte';
   import { page } from '$app/stores';
-  import { api } from '$lib/api/client';
   import { staggeredCardReveal } from '$lib/animations/motion';
   import JsonLd from '$lib/components/public/JsonLd.svelte';
   import RichText from '$lib/components/public/RichText.svelte';
   import SectionHeader from '$lib/components/public/SectionHeader.svelte';
   import { toMetaText } from '$lib/richText';
   import { breadcrumbLd } from '$lib/seo';
-  import type { Destination, SafetyTopic } from '$lib/types';
+  import type { PageData } from './$types';
 
   $: origin = $page.url.origin;
 
@@ -39,37 +37,12 @@
   };
   const iconFor = (name?: string | null) => (name && iconMap[name]) || ShieldCheck;
 
-  let topics: SafetyTopic[] = [];
-  let destinations: Destination[] = [];
-  let loading = true;
-
-  const load = async () => {
-    loading = true;
-    const [topicRes, destRes] = await Promise.allSettled([
-      api.safetyTopics.list({ status: 'published', limit: 50 }),
-      api.destinations.list({ status: 'published', limit: 30 })
-    ]);
-    if (topicRes.status === 'fulfilled') {
-      topics = (topicRes.value.data.items ?? []).sort(
-        (a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0)
-      );
-    }
-    if (destRes.status === 'fulfilled') {
-      destinations = (destRes.value.data.items ?? []).filter((d) => d.safety_overview);
-    }
-    loading = false;
-  };
-
-  onMount(load);
+  // Loaded in +page.ts so the topics are in the server-rendered HTML.
+  export let data: PageData;
+  $: topics = data.topics ?? [];
+  $: destinations = data.destinations ?? [];
 </script>
 
-<svelte:head>
-  <title>Health &amp; Safety Guide | Goldfinch Adventures</title>
-  <meta
-    name="description"
-    content="Honest health and safety guidance for safaris in Tanzania, Kenya and Rwanda — vaccinations, wildlife, insurance and our 24/7 support."
-  />
-</svelte:head>
 
 <JsonLd data={breadcrumbLd(origin, [{ name: 'Home', path: '/' }, { name: 'Safety', path: '/safety' }])} />
 
@@ -97,13 +70,7 @@
     description={$t('pg_safety.essentials_description')}
   />
 
-  {#if loading}
-    <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {#each Array(6) as _}
-        <div class="h-48 animate-pulse rounded-2xl bg-canvas"></div>
-      {/each}
-    </div>
-  {:else if topics.length}
+  {#if topics.length}
     <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" use:staggeredCardReveal={{ y: 18, stagger: 0.06 }}>
       {#each topics as topic (topic.id)}
         {@const Icon = iconFor(topic.icon)}

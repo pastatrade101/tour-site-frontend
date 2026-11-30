@@ -18,6 +18,29 @@
   ];
 
   onMount(() => {
+    // "Temporarily unavailable" (503): the content could not be loaded just now.
+    // Try the page once more after a short pause, as the page used to do by
+    // fetching in the browser. Once per address and minute, so it never loops.
+    if (status === 503) {
+      const key = `retried:${window.location.pathname}${window.location.search}`;
+      let last = 0;
+      try {
+        last = Number(sessionStorage.getItem(key) ?? 0);
+      } catch {
+        last = Date.now(); // No storage: do not risk a loop.
+      }
+      if (Date.now() - last > 60_000) {
+        const timer = setTimeout(() => {
+          try {
+            sessionStorage.setItem(key, String(Date.now()));
+          } catch {
+            return;
+          }
+          window.location.reload();
+        }, 5_000);
+        return () => clearTimeout(timer);
+      }
+    }
     // Report genuine 404s so broken links surface in Admin → Error logs. The hook
     // already tried a redirect before we got here; this records the miss.
     if (status !== 404) return;

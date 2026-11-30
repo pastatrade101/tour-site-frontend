@@ -5,6 +5,13 @@ import { localeFromPath, withLocale } from '$lib/i18n';
 
 type PaginatedBody<T> = { data?: { items?: T[] } };
 
+// The page's own title and description, written once by the root layout.
+const seo = {
+  title: 'Destinations in Tanzania & East Africa | Goldfinch Adventures',
+  description:
+    'Explore every destination we plan — national parks, the Serengeti ecosystem, the Southern Circuit and the Zanzibar coast — with guidance from a local Tanzania team.'
+};
+
 const apiBase = (origin: string) => {
   const raw = publicEnv.PUBLIC_API_URL?.trim().replace(/\/+$/, '');
   if (!raw) return 'http://localhost:5000/api';
@@ -20,8 +27,8 @@ export const load: PageServerLoad = async ({ fetch, url }) => {
     const res = await fetch(withLocale(`${base}/destinations?status=published&limit=100&include=guide`, locale));
     if (!res.ok) throw new Error(`Request failed (${res.status})`);
     const body = (await res.json()) as PaginatedBody<Destination>;
-    return { destinations: body.data?.items ?? [] };
+    return { destinations: body.data?.items ?? [], seo };
   } catch {
-    return { destinations: [] as Destination[] };
+    return { destinations: [] as Destination[], seo };
   }
 };

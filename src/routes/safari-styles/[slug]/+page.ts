@@ -1,6 +1,8 @@
+import { error } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 import { API_URL } from '$lib/config/env';
 import { cachedJson } from '$lib/cache';
+import { failureStatus, missingRecordStatus } from '$lib/notFound';
 import { attachedFaqQuery, generalFaqQuery, mergeFaqs } from '$lib/faqEntities';
 import { DEFAULT_LOCALE, localeFromPath, withLocale } from '$lib/i18n';
 import { toMetaText } from '$lib/richText';
@@ -53,8 +55,12 @@ export const load: PageLoad = async ({ fetch, params, url }) => {
   try {
     const categoryBody = await cachedJson<{ data?: TourCategory }>(`${API_URL}/categories/${params.slug}${localeQuery}`, fetch);
     category = categoryBody.data ?? null;
-  } catch {
-    return empty;
+  } catch (cause) {
+    // No such style: a real 404, not a 200 "not found" page. A busy, throttled
+    // or unreachable API: 503, so search engines come back later instead of
+    // indexing an empty page.
+    const status = missingRecordStatus(failureStatus(cause));
+    error(status, status === 404 ? 'Safari style not found' : 'Safari style temporarily unavailable');
   }
   if (!category?.id) return { ...empty, category };
 

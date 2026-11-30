@@ -133,9 +133,7 @@
 
   // ── SEO ───────────────────────────────────────────────────────────────────
   $: origin = $page.url.origin;
-  $: title = 'Destinations in Tanzania & East Africa';
-  $: description =
-    'Explore every destination we plan — national parks, the Serengeti ecosystem, the Southern Circuit and the Zanzibar coast — with guidance from a local Tanzania team.';
+  // Title and description: +page.server.ts (`seo`), written by the root layout.
   $: destinationListSchema = {
     '@type': 'ItemList',
     name: 'Goldfinch Adventures destinations',
@@ -148,10 +146,6 @@
   };
 </script>
 
-<svelte:head>
-  <title>{title} | Goldfinch Adventures</title>
-  <meta name="description" content={description} />
-</svelte:head>
 
 <JsonLd data={breadcrumbLd(origin, [{ name: 'Home', path: '/' }, { name: 'Destinations', path: '/destinations' }])} />
 {#if filtered.length}

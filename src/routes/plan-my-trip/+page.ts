@@ -1,4 +1,6 @@
 import type { PageLoad } from './$types';
+import { translateIn } from '$lib/i18n/ui';
+import type { KnownLocale } from '$lib/i18n';
 import { API_URL } from '$lib/config/env';
 import { localeFromPath, withLocale } from '$lib/i18n';
 import { cachedJson } from '$lib/cache';
@@ -55,6 +57,13 @@ export const load: PageLoad = async ({ fetch, url }) => {
     categorySlugs: styles.map((c) => c.slug),
     categories: styles,
     // Only a real, non-empty summary earns a trust line.
-    reviews: summary && Number(summary.count) > 0 && Number(summary.average) > 0 ? summary : null
+    reviews: summary && Number(summary.count) > 0 && Number(summary.average) > 0 ? summary : null,
+    // The page's own head strings, written once by the root layout.
+    seo: {
+      title: `${translateIn(locale as KnownLocale, 'cta.plan_my_trip')} — ${translateIn(locale as KnownLocale, 'pg_plan_my_trip.meta_title')} | Goldfinch Adventures`,
+      description: translateIn(locale as KnownLocale, 'pg_plan_my_trip.meta_description'),
+      ogTitle: `${translateIn(locale as KnownLocale, 'cta.plan_my_trip')} — Goldfinch Adventures`,
+      ogDescription: translateIn(locale as KnownLocale, 'pg_plan_my_trip.og_description')
+    }
   };
 };

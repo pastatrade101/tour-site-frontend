@@ -1,50 +1,28 @@
 <script lang="ts">
   import { t } from '$lib/i18n/ui';
   import { ArrowRight, CalendarRange, Check, Footprints, Sparkles } from '@lucide/svelte';
-  import { browser } from '$app/environment';
   import { page } from '$app/stores';
-  import { api } from '$lib/api/client';
   import { getExperienceInfo } from '$lib/data/experiences';
   import Img from '$lib/components/public/Img.svelte';
   import JsonLd from '$lib/components/public/JsonLd.svelte';
-  import LoadingState from '$lib/components/public/LoadingState.svelte';
   import RichText from '$lib/components/public/RichText.svelte';
   import { planTripHref } from '$lib/planHref';
   import TourCard from '$lib/components/public/TourCard.svelte';
   import { breadcrumbLd } from '$lib/seo';
-  import { toMetaText } from '$lib/richText';
-  import { cdnUrl } from '$lib/img';
   import type { Tour } from '$lib/types';
+  import type { PageData } from './$types';
 
   $: origin = $page.url.origin;
 
   // Planning starts on the six-step planner, already knowing this experience.
   $: planHref = planTripHref({ name: exp ? String(exp.name ?? '') : '', slug: exp ? String(exp.slug ?? '') : slug, from: `experience: ${slug}` });
 
-  let exp: Record<string, unknown> | null = null;
-  let tours: Tour[] = [];
-  let loading = true;
-
-  const load = async (slug: string) => {
-    loading = true;
-    exp = null;
-    tours = [];
-    try {
-      const res = await api.categories.get(slug);
-      exp = res.data;
-      if (exp?.id) {
-        const t = await api.tours.list({ category_id: String(exp.id), status: 'published', limit: 6 });
-        tours = t.data.items ?? [];
-      }
-    } catch {
-      exp = null;
-    } finally {
-      loading = false;
-    }
-  };
+  // Loaded in +page.ts so the page is in the server-rendered HTML.
+  export let data: PageData;
+  $: exp = data.exp as Record<string, unknown> | null;
+  $: tours = (data.tours ?? []) as Tour[];
 
   $: slug = $page.params.slug ?? '';
-  $: if (browser && slug) void load(slug);
 
   const FITNESS_LABELS: Record<string, string> = {
     easy: 'Easy',
@@ -124,34 +102,12 @@
   $: name = exp ? String(exp.name ?? slug) : slug;
   $: image = exp ? String(exp.image_url ?? '') : '';
 
-  // SEO with the documented fallback chain: explicit SEO fields first, then
-  // the content fields that best stand in for them.
-  //
-  // An explicit meta_title is used verbatim — admins often write the brand
-  // into it ("… | Goldfinch Adventures"), and appending it again doubled the
-  // suffix. Only the name fallback gets the brand added.
-  $: metaTitle = exp && String(exp.meta_title ?? '').trim()
-    ? String(exp.meta_title).trim()
-    : `${name} | Goldfinch Adventures`;
-  $: metaDescription = exp
-    ? toMetaText(String(exp.meta_description || exp.short_description || exp.description || ''), 160)
-    : '';
-  $: ogImage = exp ? String(exp.seo_image_url || exp.image_url || '') : '';
+  // Title, description and share image come from +page.ts (`seo`) and are
+  // written by the root layout, the one owner of the document head — a second
+  // set here left two descriptions in the HTML.
 </script>
 
-<svelte:head>
-  {#if exp}
-    <title>{metaTitle}</title>
-    {#if metaDescription}<meta name="description" content={metaDescription} />{/if}
-    <meta property="og:title" content={metaTitle} />
-    {#if metaDescription}<meta property="og:description" content={metaDescription} />{/if}
-    {#if ogImage}<meta property="og:image" content={cdnUrl(ogImage)} />{/if}
-  {/if}
-</svelte:head>
-
-{#if loading}
-  <section class="container-shell py-20"><LoadingState message="Loading experience..." /></section>
-{:else if exp}
+{#if exp}
   <JsonLd data={breadcrumbLd(origin, [{ name: 'Home', path: '/' }, { name: 'Experiences', path: '/experiences' }, { name, path: `/experiences/${slug}` }])} />
   <section class="relative overflow-hidden bg-deep-green text-white">
     {#if image}

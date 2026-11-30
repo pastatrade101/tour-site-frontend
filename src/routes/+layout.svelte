@@ -23,6 +23,7 @@
   import { applyBranding, branding } from '$lib/branding';
   import { SITE_URL } from '$lib/config/env';
   import { defaultPageLocales, disallowsIndexing, isPrivateOrUtilityPath, siteOrigin as resolveSiteOrigin } from '$lib/seoPolicy';
+  import { organizationFactsLd, type PageSeo } from '$lib/seo';
   import { KNOWN_LOCALES, stripLocale } from '$lib/i18n';
   import { loadPublicSettings } from '$lib/settings';
   import { initCurrency } from '$lib/currency';
@@ -70,6 +71,10 @@
   $: canonicalUrl = `${siteOrigin}${localizeHref($page.url.pathname, localeIsPublished ? activeLocale : DEFAULT_LOCALE)}`;
   $: orgUrl = `${siteOrigin}/`;
   $: mediaCdnOrigin = (publicEnv.PUBLIC_MEDIA_CDN_URL || '').trim().replace(/\/+$/, '');
+  // Only a plain token is accepted, so a mistyped value cannot inject markup.
+  const verificationToken = (value: string | undefined) => (/^[A-Za-z0-9_-]{8,200}$/.test((value ?? '').trim()) ? (value ?? '').trim() : '');
+  const googleVerification = verificationToken(publicEnv.PUBLIC_GOOGLE_SITE_VERIFICATION);
+  const bingVerification = verificationToken(publicEnv.PUBLIC_BING_SITE_VERIFICATION);
 
   // Resolve SEO before rendering so crawlers receive the same indexing rules
   // and canonical target used by the sitemap.
@@ -80,13 +85,11 @@
   // pages get a server-rendered title and description instead of emitting a
   // second <head> block of their own, which would leave two titles and two
   // canonicals in the document. Admin overrides still win over everything.
-  $: pageSeo = ($page.data as {
-    seo?: { title?: string; description?: string; ogImage?: string; imageAlt?: string; type?: 'article' | 'website' };
-  })?.seo ?? null;
-  $: seoTitle = seoOverride?.title || pageSeo?.title || $branding.site_name;
-  $: seoDescription = seoOverride?.meta_description || pageSeo?.description || `${$branding.tagline}. ${$branding.positioning}`;
-  $: seoOgTitle = seoOverride?.og_title || seoOverride?.title || pageSeo?.title || $branding.site_name;
-  $: seoOgDescription = seoOverride?.og_description || seoOverride?.meta_description || pageSeo?.description || $branding.positioning;
+  $: pageSeo = ($page.data as { seo?: PageSeo | null })?.seo ?? null;
+  $: seoTitle = seoOverride?.title || pageSeo?.title || data.seoDefaults?.title || $branding.site_name;
+  $: seoDescription = seoOverride?.meta_description || pageSeo?.description || data.seoDefaults?.description || `${$branding.tagline}. ${$branding.positioning}`;
+  $: seoOgTitle = seoOverride?.og_title || seoOverride?.title || pageSeo?.ogTitle || pageSeo?.title || $branding.site_name;
+  $: seoOgDescription = seoOverride?.og_description || seoOverride?.meta_description || pageSeo?.ogDescription || pageSeo?.description || $branding.positioning;
   $: seoCanonical = seoOverride?.canonical_url || canonicalUrl;
   // Prefer a page image, then the editor-configured default, then the bundled
   // 1200×630 safari share image. Crawlers need an absolute URL, so a site path
@@ -107,6 +110,9 @@
   $: contentNoindex = (indexingData.package && indexingData.package.indexable !== true) || indexingData.lodge?.indexable === false || indexingData.journal?.noindex === true;
   $: seoRobots = contentNoindex || isPrivateOrUtilityPath($page.url.pathname) ? 'noindex, nofollow' : seoOverride?.robots || '';
   $: seoStructured = seoOverride?.structured_data && !Array.isArray(seoOverride.structured_data) ? seoOverride.structured_data : null;
+
+  // Company facts from Settings (the ones the footer shows), each only when set.
+  $: organizationFacts = organizationFactsLd(data.organization);
 
   let smoothScrollCleanup: (() => void) | undefined;
 
@@ -283,6 +289,11 @@
     {/each}
     <link rel="alternate" hreflang="x-default" href={`${siteOrigin}${localizeHref($page.url.pathname, DEFAULT_LOCALE)}`} />
   {/if}
+  <!-- Search Console / Bing Webmaster ownership, when the owner sets the code
+       they were given (PUBLIC_GOOGLE_SITE_VERIFICATION, PUBLIC_BING_SITE_VERIFICATION).
+       Nothing is written while they are empty. -->
+  {#if !isAdmin && googleVerification}<meta name="google-site-verification" content={googleVerification} />{/if}
+  {#if !isAdmin && bingVerification}<meta name="msvalidate.01" content={bingVerification} />{/if}
   {#if mediaCdnOrigin}
     <link rel="preconnect" href={mediaCdnOrigin} crossorigin="anonymous" />
     <link rel="dns-prefetch" href={mediaCdnOrigin} />
@@ -299,7 +310,10 @@
         '@type': 'TravelAgency',
         name: $branding.company_name,
         url: orgUrl,
-        slogan: $branding.tagline
+        slogan: $branding.tagline,
+        // The same bird mark as the site's icon, at a size search engines accept.
+        logo: { '@type': 'ImageObject', url: `${siteOrigin}/icons/icon-512.png`, width: 512, height: 512 },
+        ...organizationFacts
       },
       {
         '@id': `${orgUrl}#website`,

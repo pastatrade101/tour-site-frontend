@@ -1,19 +1,28 @@
 <script lang="ts">
   import { t } from '$lib/i18n/ui';
-  import { onMount } from 'svelte';
   import { ArrowRight } from '@lucide/svelte';
   import { revealHeading, staggeredCardReveal, tilt } from '$lib/animations';
-  import { api } from '$lib/api/client';
   import { localizeTravelStyle, TRAVEL_STYLES } from '$lib/data/travel-styles';
   import { toMetaText } from '$lib/richText';
   import type { TravelStyle } from '$lib/types';
+  import type { PageData } from './$types';
 
   type Card = { slug: string; name: string; emotionalPromises: string[]; description: string };
   const promises = (value: string | null | undefined) => String(value ?? '').split('\n').map((item) => item.trim()).filter(Boolean);
 
   // Static config as the immediate fallback; replaced by CMS data when available.
   // Reactive so the fallback copy follows the active locale.
-  let cmsStyles: Card[] | null = null;
+  // Loaded in +page.ts so the CMS styles are in the server-rendered HTML.
+  export let data: PageData;
+  let cmsStyles: Card[] | null;
+  $: cmsStyles = data.travelStyles?.length
+    ? (data.travelStyles as TravelStyle[]).map((s) => ({
+        slug: s.slug,
+        name: s.name,
+        emotionalPromises: promises(s.emotional_promise),
+        description: toMetaText(s.description ?? '', 170)
+      }))
+    : null;
   let styles: Card[] = [];
   $: styles =
     cmsStyles ??
@@ -24,22 +33,6 @@
       description: s.description
     }));
 
-  onMount(async () => {
-    try {
-      const res = await api.travelStyles.list({ status: 'published', limit: 100 });
-      const items = res.data.items as TravelStyle[];
-      if (items.length) {
-        cmsStyles = items.map((s) => ({
-          slug: s.slug,
-          name: s.name,
-          emotionalPromises: promises(s.emotional_promise),
-          description: toMetaText(s.description ?? '', 170)
-        }));
-      }
-    } catch {
-      // keep the config fallback
-    }
-  });
 </script>
 
 <section class="relative overflow-hidden bg-gradient-to-br from-deep-green via-forest to-deep-green text-white">

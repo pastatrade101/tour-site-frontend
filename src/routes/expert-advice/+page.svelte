@@ -1,23 +1,19 @@
 <script lang="ts">
   import { t } from '$lib/i18n/ui';
-  import { page } from '$app/stores';
-  import { localeParam } from '$lib/faqEntities';
-  import { onMount } from 'svelte';
   import { ArrowRight, GitCompare, MessageSquare, Sparkles } from '@lucide/svelte';
-  import { api } from '$lib/api/client';
   import { openAiAdvisor } from '$lib/aiAdvisor';
   import { fadeUpOnScroll, revealHeading, staggeredCardReveal } from '$lib/animations';
   import BlogCard from '$lib/components/public/BlogCard.svelte';
   import FAQAccordion from '$lib/components/public/FAQAccordion.svelte';
-  import LoadingState from '$lib/components/public/LoadingState.svelte';
   import { aiAdvisorEnabled, publicSettings } from '$lib/settings';
-  import type { BlogPost, FAQ } from '$lib/types';
+  import type { PageData } from './$types';
 
   $: aiOn = aiAdvisorEnabled($publicSettings);
 
-  let posts: BlogPost[] = [];
-  let faqs: FAQ[] = [];
-  let loading = true;
+  // Loaded in +page.ts so the guides are in the server-rendered HTML.
+  export let data: PageData;
+  $: posts = data.posts ?? [];
+  $: faqs = data.faqs ?? [];
 
   // The questions confident travellers ask — tapping one asks our AI advisor.
   // Reactive so the chips (and the question sent) follow the reader's language.
@@ -30,22 +26,8 @@
     $t('pg_expert_advice.topic_gorilla_trekking')
   ];
 
-  onMount(async () => {
-    const [postRes, faqRes] = await Promise.allSettled([
-      api.blog.list({ status: 'published', limit: 24 }),
-      // General questions only — this page is advice for any trip, not one place.
-      api.faqs.list({ entity_type: 'null', limit: 8, ...localeParam($page.data.locale) })
-    ]);
-    posts = postRes.status === 'fulfilled' ? postRes.value.data.items : [];
-    faqs = faqRes.status === 'fulfilled' ? faqRes.value.data.items : [];
-    loading = false;
-  });
 </script>
 
-<svelte:head>
-  <title>{$t('footer.expert_advice')} | Goldfinch Adventures</title>
-  <meta name="description" content={$t('pg_expert_advice.meta_description')} />
-</svelte:head>
 
 <!-- Hero -->
 <section class="relative overflow-hidden bg-gradient-to-br from-deep-green via-forest to-deep-green text-white">
@@ -91,7 +73,7 @@
 {/if}
 
 <!-- Latest guides -->
-{#if loading || posts.length}
+{#if posts.length}
 <section class="bg-canvas py-12 md:py-16">
   <div class="container-shell">
     <p class="font-serif text-xl italic text-clay">{$t('ui.guides')}</p>
@@ -99,15 +81,11 @@
     <p class="mt-3 max-w-2xl text-[15px] leading-7 text-ink/70">{$t('ui.practical_nofluff_reads_from_the')}</p>
 
     <div class="mt-8">
-      {#if loading}
-        <LoadingState message={$t('pg_expert_advice.loading_guides')} />
-      {:else}
-        <div class="grid gap-6 md:grid-cols-3" use:staggeredCardReveal={{ y: 16, stagger: 0.06 }}>
-          {#each posts as post (post.slug)}
-            <BlogCard {post} />
-          {/each}
-        </div>
-      {/if}
+      <div class="grid gap-6 md:grid-cols-3" use:staggeredCardReveal={{ y: 16, stagger: 0.06 }}>
+        {#each posts as post (post.slug)}
+          <BlogCard {post} />
+        {/each}
+      </div>
     </div>
 
     <!-- compare promo -->

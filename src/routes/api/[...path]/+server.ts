@@ -21,7 +21,11 @@ const hopByHop = new Set([
   'upgrade',
   'content-encoding',
   'content-length',
-  'host'
+  'host',
+  // The website server's own API credentials. A browser request through this
+  // proxy must never carry them (whatever it sends), and they are never echoed.
+  'x-goldfinch-internal-key',
+  'x-goldfinch-client-ip'
 ]);
 
 const proxy: RequestHandler = async ({ request, params, url }) => {
