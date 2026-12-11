@@ -2,6 +2,7 @@ import { browser } from '$app/environment';
 import { API_URL } from '$lib/config/env';
 import { DEFAULT_LOCALE, localeFromPath } from '$lib/i18n';
 import type { SessionUser } from '$lib/admin-session';
+import type { TeamMember } from '$lib/assignees';
 import type { PermissionModule } from '$lib/permission-levels';
 import type { EntityTranslations, Language, TranslationRecord } from '$lib/types';
 import type { LegalDefaults } from '$lib/legal';
@@ -317,6 +318,8 @@ export const api = {
   },
   users: {
     list: (params?: Record<string, QueryValue>) => apiRequest<Paginated<Record<string, unknown>>>(`/users${queryString(params)}`),
+    // Names only, for choosing who a booking or message is assigned to.
+    names: () => apiRequest<TeamMember[]>('/users/names'),
     get: (id: string) => apiRequest<Record<string, unknown>>(`/users/${id}`),
     create: (body: Record<string, unknown>) => apiRequest('/users', { method: 'POST', body }),
     update: (id: string, body: Record<string, unknown>) => apiRequest(`/users/${id}`, { method: 'PUT', body }),

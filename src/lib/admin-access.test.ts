@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { allows, type SessionUser } from './admin-session';
+import { assigneeFilter, assigneeName, assigneeOptions, type TeamMember } from './assignees';
 import { coverage, customSummary, keysAt, leastAccess, levelOf, levelsFor, mayChoose, withLevel, type PermissionModule } from './permission-levels';
 
 const tours: PermissionModule = { key: 'tours', label: 'Tours', group: 'Tour Management', read: ['tours.view'], write: ['tours.create', 'tours.update', 'tours.delete'] };
@@ -87,5 +88,30 @@ describe('what the signed-in person may open', () => {
   it('hides everything until the session is known, and nothing from a server that does not say', () => {
     assert.equal(allows(null, 'tours.view'), false);
     assert.equal(allows(person('viewer'), 'tours.view'), true);
+  });
+});
+
+describe('who work can be assigned to', () => {
+  const team: TeamMember[] = [
+    { id: '1', name: 'Asha', state: 'active' },
+    { id: '2', name: 'Ben', state: 'off' },
+    { id: '3', name: 'Cleo', state: 'removed' }
+  ];
+  const labels = (options: { label: string }[]) => options.map((o) => o.label);
+
+  it('offers active people, and keeps whoever has it now', () => {
+    assert.deepEqual(labels(assigneeOptions(team)), ['Unassigned', 'Asha']);
+    assert.deepEqual(labels(assigneeOptions(team, '3')), ['Unassigned', 'Asha', 'Cleo (no longer active)']);
+    assert.deepEqual(assigneeOptions([], '9'), [{ label: 'Unassigned', value: '' }, { label: 'Someone else', value: '9' }]);
+  });
+
+  it('filters by people who were switched off too, but not by everyone who ever left', () => {
+    assert.deepEqual(labels(assigneeFilter(team)), ['All assignees', 'Asha', 'Ben (no longer active)']);
+  });
+
+  it('names whoever has it, also after they left', () => {
+    assert.equal(assigneeName(team, '3'), 'Cleo');
+    assert.equal(assigneeName(team, null), '');
+    assert.equal(assigneeName([], '9'), 'Someone else');
   });
 });

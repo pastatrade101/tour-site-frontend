@@ -15,7 +15,9 @@
     User,
     X
   } from '@lucide/svelte';
+  import { can } from '$lib/admin-session';
   import { api } from '$lib/api/client';
+  import { assigneeName, assigneeOptions, type TeamMember } from '$lib/assignees';
   import AdminButton from '$lib/components/admin/AdminButton.svelte';
   import AdminEmptyState from '$lib/components/admin/AdminEmptyState.svelte';
   import AdminPageHeader from '$lib/components/admin/AdminPageHeader.svelte';
@@ -43,7 +45,6 @@
     updated_at?: string;
   };
 
-  type Option = { label: string; value: string };
   type Toast = { id: string; message: string; type: 'error' | 'success' };
 
   const statusMeta: Record<Status, { chip: string; dot: string; label: string }> = {
@@ -56,8 +57,7 @@
   const statusOrder: Status[] = ['new', 'read', 'replied', 'archived'];
 
   let rows: Message[] = [];
-  let users: Record<string, string> = {};
-  let assignOptions: Option[] = [{ label: 'Unassigned', value: '' }];
+  let team: TeamMember[] = [];
 
   let loading = true;
   let deleting = false;
@@ -107,18 +107,9 @@
 
   const loadUsers = async () => {
     try {
-      const res = await api.users.list({ limit: 200 });
-      const items = res.data.items as Record<string, unknown>[];
-      users = {};
-      for (const u of items) {
-        users[String(u.id)] = String(u.full_name ?? u.email ?? 'Admin');
-      }
-      assignOptions = [
-        { label: 'Unassigned', value: '' },
-        ...items.map((u) => ({ label: String(u.full_name ?? u.email ?? 'Admin'), value: String(u.id) }))
-      ];
+      team = (await api.users.names()).data;
     } catch {
-      // assignment is optional — ignore if users endpoint is unavailable
+      // assignment is optional — the messages still load without the names
     }
   };
 
@@ -154,7 +145,7 @@
     try {
       const res = await api.contact.assignMessage(selected.id, { assigned_to: value || null });
       setRow(res.data as unknown as Message);
-      showToast(value ? `Assigned to ${users[value] ?? 'admin'}.` : 'Unassigned.');
+      showToast(value ? `Assigned to ${assigneeName(team, value)}.` : 'Unassigned.');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Unable to assign message.', 'error');
     }
@@ -299,7 +290,7 @@
                     <span class={`h-1.5 w-1.5 rounded-full ${statusMeta[msg.status].dot}`}></span>{statusMeta[msg.status].label}
                   </span>
                 </td>
-                <td class="px-4 py-4 text-ink/65">{msg.assigned_to ? (users[msg.assigned_to] ?? 'Admin') : '—'}</td>
+                <td class="px-4 py-4 text-ink/65">{assigneeName(team, msg.assigned_to) || '—'}</td>
                 <td class="px-4 py-4 text-ink/65">{fmt(msg.created_at)}</td>
                 <td class="px-4 py-4">
                   <div class="flex justify-end gap-2" on:click|stopPropagation role="presentation">
@@ -374,8 +365,8 @@
             <p class="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-forest/70">Assigned to</p>
             <div class="flex items-center gap-2">
               <User size={15} class="shrink-0 text-ink/40" />
-              <select class="h-10 w-full rounded-xl border border-ink/10 bg-surface px-3 text-sm shadow-sm outline-none transition focus:border-forest focus:ring-2 focus:ring-forest/15" value={selected.assigned_to ?? ''} on:change={assign}>
-                {#each assignOptions as opt}
+              <select class="h-10 w-full rounded-xl border border-ink/10 bg-surface px-3 text-sm shadow-sm outline-none transition focus:border-forest focus:ring-2 focus:ring-forest/15 disabled:bg-black/[0.02] disabled:text-ink/65" aria-label="Assigned to" disabled={!$can('messages.update')} value={selected.assigned_to ?? ''} on:change={assign}>
+                {#each assigneeOptions(team, selected.assigned_to) as opt (opt.value)}
                   <option value={opt.value}>{opt.label}</option>
                 {/each}
               </select>

@@ -20,7 +20,9 @@
     Users,
     X
   } from '@lucide/svelte';
+  import { can } from '$lib/admin-session';
   import { api } from '$lib/api/client';
+  import { assigneeFilter, assigneeName, assigneeOptions, type TeamMember } from '$lib/assignees';
   import AdminButton from '$lib/components/admin/AdminButton.svelte';
   import AdminEmptyState from '$lib/components/admin/AdminEmptyState.svelte';
   import AdminFormInput from '$lib/components/admin/AdminFormInput.svelte';
@@ -88,9 +90,7 @@ import ConfirmModal from '$lib/components/admin/ConfirmModal.svelte';
   let rows: Booking[] = [];
   let tourOptions: Option[] = [{ label: 'No tour (general request)', value: '' }];
   let tourFilterOptions: Option[] = [{ label: 'All tours', value: 'all' }];
-  let userMap: Record<string, string> = {};
-  let assignOptions: Option[] = [{ label: 'Unassigned', value: '' }];
-  let assignFilterOptions: Option[] = [{ label: 'All assignees', value: 'all' }];
+  let team: TeamMember[] = [];
   let kpis = { total: 0, pending: 0, confirmed: 0, completed: 0, cancelled: 0, unpaid: 0 };
 
   let loading = true;
@@ -181,7 +181,6 @@ import ConfirmModal from '$lib/components/admin/ConfirmModal.svelte';
     const t = b.tours as Record<string, unknown> | null;
     return t && typeof t === 'object' ? String(t.title ?? '') : '';
   };
-  const assigneeName = (id?: unknown) => (id && userMap[String(id)]) || '';
   const leadContext = (b: Booking | null) => (b?.lead_context && typeof b.lead_context === 'object' ? (b.lead_context as Record<string, unknown>) : {});
 
   /**
@@ -289,22 +288,15 @@ import ConfirmModal from '$lib/components/admin/ConfirmModal.svelte';
 
   const loadOptions = async () => {
     try {
-      const [tours, users] = await Promise.all([
+      const [tours, names] = await Promise.all([
         api.tours.list({ status: 'all', limit: 200 }),
-        // Roles that may not see the team still need the tours.
-        api.users.list({ limit: 200 }).catch(() => null)
+        api.users.names().catch(() => null) // the tours are still needed without them
       ]);
+      team = names?.data ?? [];
       tourRecords = tours.data.items as Array<Record<string, unknown>>;
       const tourOpts = tours.data.items.map((t) => ({ label: String(t.title ?? t.slug ?? 'Untitled'), value: String(t.id) }));
       tourOptions = [{ label: 'No tour (general request)', value: '' }, ...tourOpts];
       tourFilterOptions = [{ label: 'All tours', value: 'all' }, ...tourOpts];
-
-      const userItems = (users?.data.items ?? []) as Record<string, unknown>[];
-      userMap = {};
-      for (const u of userItems) userMap[String(u.id)] = String(u.full_name ?? u.email ?? 'Admin');
-      const userOpts = userItems.map((u) => ({ label: String(u.full_name ?? u.email ?? 'Admin'), value: String(u.id) }));
-      assignOptions = [{ label: 'Unassigned', value: '' }, ...userOpts];
-      assignFilterOptions = [{ label: 'All assignees', value: 'all' }, ...userOpts];
     } catch {
       // optional — assignment/tour filters degrade gracefully
     }
@@ -400,7 +392,7 @@ import ConfirmModal from '$lib/components/admin/ConfirmModal.svelte';
     special_requests: form.special_requests.trim() || null,
     message: form.message.trim() || null,
     admin_notes: form.admin_notes.trim() || null,
-    assigned_to: form.assigned_to || null
+    ...($can('bookings.assign') ? { assigned_to: form.assigned_to || null } : {})
   });
 
   const save = async () => {
@@ -414,8 +406,12 @@ import ConfirmModal from '$lib/components/admin/ConfirmModal.svelte';
         await api.bookings.update(editingId, payload());
         showToast('Booking updated successfully.');
       } else {
-        await api.bookings.create(payload());
-        showToast('Booking created successfully.');
+        const { data } = await api.bookings.create(payload());
+        // Creating is the same public request the website makes, which takes no assignee.
+        const assigned = !form.assigned_to || (await api.bookings.assign(String(data.id), { assigned_to: form.assigned_to }).then(() => true, () => false));
+        // The booking exists either way, so the form closes: saving it again would make a second one.
+        if (assigned) showToast('Booking created successfully.');
+        else showToast('Booking created, but not assigned. Open it to choose someone.', 'error');
       }
       closeForm();
       await refresh();
@@ -449,7 +445,7 @@ import ConfirmModal from '$lib/components/admin/ConfirmModal.svelte';
       const updated = res.data as Booking;
       rows = rows.map((r) => (r.id === updated.id ? updated : r));
       viewing = updated;
-      showToast(value ? `Assigned to ${userMap[value] ?? 'admin'}.` : 'Unassigned.');
+      showToast(value ? `Assigned to ${assigneeName(team, value)}.` : 'Unassigned.');
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Unable to assign booking.', 'error');
     }
@@ -590,7 +586,7 @@ import ConfirmModal from '$lib/components/admin/ConfirmModal.svelte';
     {#if showMoreFilters}
       <div class="grid gap-3 border-t border-ink/10 pt-3 lg:grid-cols-[repeat(3,1fr)_140px_140px_auto] lg:items-end">
         <AdminSelect label="Tour" name="tour_filter" bind:value={tourFilter} options={tourFilterOptions} />
-        <AdminSelect label="Assigned to" name="assign_filter" bind:value={assignFilter} options={assignFilterOptions} />
+        <AdminSelect label="Assigned to" name="assign_filter" bind:value={assignFilter} options={assigneeFilter(team)} />
         <AdminSelect label="Source" name="source_filter" bind:value={sourceFilter} options={[{ label: 'All sources', value: 'all' }, ...sourceOptions]} />
         <AdminFormInput label="From" name="date_from" type="date" bind:value={dateFrom} />
         <AdminFormInput label="To" name="date_to" type="date" bind:value={dateTo} />
@@ -647,7 +643,7 @@ import ConfirmModal from '$lib/components/admin/ConfirmModal.svelte';
                   <span class={`inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${paymentMeta[String(b.payment_status)]?.chip ?? 'bg-sand text-ink ring-ink/10'}`}>{paymentMeta[String(b.payment_status)]?.label ?? b.payment_status}</span>
                 </td>
                 <td class="px-4 py-3 text-xs text-ink/60">{sourceLabels[String(b.source)] ?? b.source}</td>
-                <td class="px-4 py-3 text-ink/65">{assigneeName(b.assigned_to) || '—'}</td>
+                <td class="px-4 py-3 text-ink/65">{assigneeName(team, b.assigned_to) || '—'}</td>
                 <td class="px-4 py-3">
                   <div class="flex justify-end gap-1.5" role="presentation" on:click|stopPropagation>
                     <button class="grid h-9 w-9 place-items-center rounded-xl border border-ink/10 bg-surface text-ink/70 shadow-sm transition hover:border-goldfinch-gold/35 hover:bg-sand/70" type="button" aria-label="View" on:click={() => openView(b)}><Eye size={15} /></button>
@@ -739,8 +735,8 @@ import ConfirmModal from '$lib/components/admin/ConfirmModal.svelte';
           </div>
           <div>
             <p class="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-forest/70">Assigned to</p>
-            <select class="h-10 w-full rounded-xl border border-ink/10 bg-surface px-3 text-sm shadow-sm outline-none focus:border-forest focus:ring-2 focus:ring-forest/15" value={String(viewing.assigned_to ?? '')} on:change={assign}>
-              {#each assignOptions as opt}<option value={opt.value}>{opt.label}</option>{/each}
+            <select class="h-10 w-full rounded-xl border border-ink/10 bg-surface px-3 text-sm shadow-sm outline-none focus:border-forest focus:ring-2 focus:ring-forest/15 disabled:bg-black/[0.02] disabled:text-ink/65" aria-label="Assigned to" disabled={!$can('bookings.assign')} value={String(viewing.assigned_to ?? '')} on:change={assign}>
+              {#each assigneeOptions(team, viewing.assigned_to ? String(viewing.assigned_to) : null) as opt (opt.value)}<option value={opt.value}>{opt.label}</option>{/each}
             </select>
           </div>
         </div>
@@ -828,7 +824,7 @@ import ConfirmModal from '$lib/components/admin/ConfirmModal.svelte';
             </div>
             <div class="grid gap-4 sm:grid-cols-2">
               <AdminSelect label="Payment status" name="payment_status" bind:value={form.payment_status} options={paymentOptions} />
-              <AdminSelect label="Assigned to" name="assigned_to" bind:value={form.assigned_to} options={assignOptions} />
+              {#if $can('bookings.assign')}<AdminSelect label="Assigned to" name="assigned_to" bind:value={form.assigned_to} options={assigneeOptions(team, form.assigned_to)} />{/if}
             </div>
           </section>
         </div>
