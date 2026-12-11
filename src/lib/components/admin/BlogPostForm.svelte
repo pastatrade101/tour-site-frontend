@@ -2,6 +2,7 @@
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import { ArrowLeft, ExternalLink, FileText, LayoutList, Save } from '@lucide/svelte';
+  import { can } from '$lib/admin-session';
   import { api } from '$lib/api/client';
   import AdminButton from './AdminButton.svelte';
   import AdminFormInput from './AdminFormInput.svelte';
@@ -126,7 +127,7 @@
     try {
       const [cats, media, posts] = await Promise.all([
         api.blogCategories.list({ status: 'all', limit: 100 }),
-        api.media.list({ file_type: 'image', limit: 200 }),
+        $can('media.view') ? api.media.list({ file_type: 'image', limit: 200 }) : null,
         api.blog.list({ status: 'published', view: 'card', limit: 200 })
       ]);
       publishedPosts = posts.data.items ?? [];
@@ -138,7 +139,7 @@
         ...cats.data.items.map((c) => ({ label: String(c.name ?? c.slug ?? 'Untitled'), value: String(c.id) }))
       ];
 
-      mediaItems = (media.data.items as MediaItem[]).filter((m) => m.file_url);
+      mediaItems = ((media?.data.items ?? []) as MediaItem[]).filter((m) => m.file_url);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Unable to load options.', 'error');
     } finally {

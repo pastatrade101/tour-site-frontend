@@ -2,6 +2,7 @@
   import { cdnUrl } from '$lib/img';
   import { onMount, onDestroy } from 'svelte';
   import { Palette, RotateCcw, Save, Star } from '@lucide/svelte';
+  import { can } from '$lib/admin-session';
   import { api } from '$lib/api/client';
   import {
     applyBrandColors,
@@ -68,7 +69,7 @@
     try {
       const [brandingRes, mediaRes] = await Promise.all([
         api.branding.get(),
-        api.media.list({ file_type: 'image', limit: 200 })
+        $can('media.view') ? api.media.list({ file_type: 'image', limit: 200 }) : null
       ]);
 
       const data = (brandingRes.data ?? {}) as Partial<Branding>;
@@ -79,7 +80,7 @@
       };
       savedColors = { ...form.colors };
 
-      mediaItems = (mediaRes.data.items as unknown as MediaItem[]).filter((m) => m.file_url);
+      mediaItems = ((mediaRes?.data.items ?? []) as unknown as MediaItem[]).filter((m) => m.file_url);
     } catch (err) {
       error = err instanceof Error ? err.message : 'Unable to load branding.';
     } finally {

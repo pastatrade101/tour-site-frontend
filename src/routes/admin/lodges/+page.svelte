@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Edit, Hotel, Plus, Search, Trash2 } from '@lucide/svelte';
+  import { BedDouble, Edit, Hotel, Plus, Search, Trash2 } from '@lucide/svelte';
   import { api } from '$lib/api/client';
   import AdminButton from '$lib/components/admin/AdminButton.svelte';
   import MediaPicker from '$lib/components/admin/MediaPicker.svelte';
@@ -442,6 +442,9 @@
                     <button class="inline-flex h-9 items-center gap-2 rounded-xl border border-ink/10 bg-surface px-3 text-xs font-semibold text-ink shadow-sm transition hover:border-goldfinch-gold/35 hover:bg-sand/70" type="button" on:click={() => openEdit(l)}>
                       <Edit size={14} />Edit
                     </button>
+                    <a class="inline-flex h-9 items-center gap-2 rounded-xl border border-ink/10 bg-surface px-3 text-xs font-semibold text-ink shadow-sm transition hover:border-goldfinch-gold/35 hover:bg-sand/70" href={`/admin/lodge-rates?lodge=${l.id}`} title="What this property charges us">
+                      <BedDouble size={14} />Rates
+                    </a>
                     <button class="inline-flex h-9 items-center gap-2 rounded-xl border border-red-200 bg-surface px-3 text-xs font-semibold text-red-700 shadow-sm transition hover:bg-red-50" type="button" on:click={() => openDelete(l)}>
                       <Trash2 size={14} />Delete
                     </button>

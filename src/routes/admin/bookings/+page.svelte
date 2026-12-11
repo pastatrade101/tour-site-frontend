@@ -291,14 +291,15 @@ import ConfirmModal from '$lib/components/admin/ConfirmModal.svelte';
     try {
       const [tours, users] = await Promise.all([
         api.tours.list({ status: 'all', limit: 200 }),
-        api.users.list({ limit: 200 })
+        // Roles that may not see the team still need the tours.
+        api.users.list({ limit: 200 }).catch(() => null)
       ]);
       tourRecords = tours.data.items as Array<Record<string, unknown>>;
       const tourOpts = tours.data.items.map((t) => ({ label: String(t.title ?? t.slug ?? 'Untitled'), value: String(t.id) }));
       tourOptions = [{ label: 'No tour (general request)', value: '' }, ...tourOpts];
       tourFilterOptions = [{ label: 'All tours', value: 'all' }, ...tourOpts];
 
-      const userItems = users.data.items as Record<string, unknown>[];
+      const userItems = (users?.data.items ?? []) as Record<string, unknown>[];
       userMap = {};
       for (const u of userItems) userMap[String(u.id)] = String(u.full_name ?? u.email ?? 'Admin');
       const userOpts = userItems.map((u) => ({ label: String(u.full_name ?? u.email ?? 'Admin'), value: String(u.id) }));

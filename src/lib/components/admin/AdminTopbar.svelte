@@ -11,6 +11,7 @@
     full_name?: string;
     name?: string;
     role?: string;
+    role_name?: string;
   };
 
   export let collapsed = false;
@@ -24,7 +25,7 @@
 
   $: displayName = user?.full_name || user?.name || 'Admin User';
   $: displayEmail = user?.email || 'Goldfinch Travel Platform';
-  $: roleLabel = (user?.role || 'CMS user').replaceAll('_', ' ');
+  $: roleLabel = user?.role_name || (user?.role || 'CMS user').replaceAll('_', ' ');
   $: initials =
     displayName
       .split(/\s+/)
@@ -127,7 +128,7 @@
                 <ShieldCheck size={16} class="shrink-0 text-forest" />
                 <div class="min-w-0">
                   <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink/45">Role</p>
-                  <p class="truncate text-sm font-semibold capitalize text-ink">{roleLabel}</p>
+                  <p class="truncate text-sm font-semibold text-ink first-letter:uppercase">{roleLabel}</p>
                 </div>
               </div>
 

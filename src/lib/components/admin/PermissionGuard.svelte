@@ -1,23 +1,11 @@
 <script lang="ts">
-  import { browser } from '$app/environment';
+  import { can } from '$lib/admin-session';
 
   export let permission = '';
   export let fallback = false;
-
-  const readPermissions = () => {
-    if (!browser) return [];
-    try {
-      return JSON.parse(localStorage.getItem('admin_permissions') ?? '[]') as string[];
-    } catch {
-      return [];
-    }
-  };
-
-  $: permissions = readPermissions();
-  $: allowed = !permission || permissions.includes(permission) || permissions.includes('*');
 </script>
 
-{#if allowed}
+{#if $can(permission)}
   <slot />
 {:else if fallback}
   <slot name="fallback" />

@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { browser } from '$app/environment';
   import { goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import { KeyRound } from '@lucide/svelte';
+  import { adminSession } from '$lib/admin-session';
+  import { clearStoredAuth } from '$lib/admin-sign-in';
   import { api } from '$lib/api/client';
   import { TWO_STEP_LATER_KEY, twoFactorStatus } from '$lib/twoFactorStatus';
   import AdminSidebar from './AdminSidebar.svelte';
@@ -14,20 +15,10 @@
 
   let sidebarCollapsed = false;
   let mobileSidebarOpen = false;
-  let user: { email?: string; name?: string; role?: string } | null = null;
   // Analytics is a workspace, not a card inside the standard grey content
   // well. Give it an edge-to-edge white canvas without changing any other
   // admin route's spacing or background.
   $: analyticsWorkspace = currentPath === '/admin/analytics';
-
-  const loadUser = () => {
-    if (!browser) return;
-    try {
-      user = JSON.parse(localStorage.getItem('admin_user') ?? 'null');
-    } catch {
-      user = null;
-    }
-  };
 
   /**
    * The reminder to turn two-step sign-in on. Shown under the top bar on every
@@ -70,16 +61,13 @@
       // Local logout should still complete if the API is unavailable.
     }
 
-    localStorage.removeItem('admin_token');
-    localStorage.removeItem('admin_user');
-    localStorage.removeItem('admin_permissions');
+    clearStoredAuth();
     localStorage.removeItem(TWO_STEP_LATER_KEY);
     twoFactorStatus.set(null);
     await goto(typeof reason === 'string' && reason ? `/admin/login?reason=${reason}` : '/admin/login');
   };
 
   onMount(() => {
-    loadUser();
     loadTwoStep();
   });
 </script>
@@ -100,7 +88,7 @@
       <AdminTopbar
         collapsed={sidebarCollapsed}
         {title}
-        {user}
+        user={$adminSession}
         onLogout={logout}
         onOpenMobile={() => (mobileSidebarOpen = true)}
         onToggleDesktop={() => (sidebarCollapsed = !sidebarCollapsed)}

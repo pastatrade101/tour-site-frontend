@@ -1,8 +1,11 @@
 import { browser } from '$app/environment';
 import { API_URL } from '$lib/config/env';
 import { DEFAULT_LOCALE, localeFromPath } from '$lib/i18n';
+import type { SessionUser } from '$lib/admin-session';
+import type { PermissionModule } from '$lib/permission-levels';
 import type { EntityTranslations, Language, TranslationRecord } from '$lib/types';
 import type { LegalDefaults } from '$lib/legal';
+import type { LodgeRateSummary, LodgeRatesBody, LodgeRatesDetail } from '$lib/lodge-rates';
 import type { FocusItem, LinkReport, PublicSeo, RunProgress, SearchConnection, SearchDetail, SearchLine, SearchReport, SeoAudit, SeoContentChange, SeoImage, SeoInventory, SeoOverview, SeoSettings } from '$lib/seoTypes';
 import type { Activity, AdvisorDonePayload, AdvisorMeta, AdvisorPageContext, AdvisorRecommendation, AiChatResponse, ApiResponse, BlogPost, BlogTopicGroup, Comparison, CurrencyApiState, Destination, FAQ, Lodge, MigrationEntry, PageSeo, Paginated, Review, ReviewSummary, SafariPackage, SafetyTopic, Specialist, Testimonial, Tour, TourCategory, TravelStyle, TripPoint } from '$lib/types';
 
@@ -79,6 +82,32 @@ const withPageLocale = (path: string): string => {
 
 // ── CMS sign-in ─────────────────────────────────────────────────────────────
 export type AdminSession = { token: string; user: { name: string; email: string; role: string }; expiresIn: string };
+/** A CMS role and what it can do. `key` is what accounts store; `name` is what people see. */
+export type AdminRole = {
+  key: string;
+  name: string;
+  description: string | null;
+  is_system: boolean;
+  sort_order: number;
+  permissions: string[];
+  user_count: number;
+};
+/** An invitation to the CMS. Its link is never in here: it is shown once, when the invitation is made or renewed. */
+export type AdminInvite = {
+  id: string;
+  email: string;
+  full_name: string | null;
+  role: string;
+  role_name: string;
+  note: string | null;
+  state: 'pending' | 'accepted' | 'revoked' | 'expired';
+  expires_at: string;
+  accepted_at: string | null;
+  created_at: string;
+  invited_by_name: string | null;
+};
+export type InviteLink = { invite: AdminInvite; link: string; emailed: boolean };
+export type InviteView = { email: string; full_name: string | null; role_name: string; expires_at: string };
 /** The password was right and one more step is due: a code from the app, or setting the app up first. */
 export type TwoFactorChallenge = { two_factor: 'code' | 'setup'; challenge: string; expires_in: number };
 export type TwoFactorStatus = {
@@ -266,7 +295,12 @@ export const api = {
         body
       }),
     logout: () => apiRequest('/auth/logout', { method: 'POST' }),
-    me: () => apiRequest('/auth/me'),
+    // Pages wait for this answer, so it gives up rather than leave someone on a loading screen.
+    me: () => apiRequest<SessionUser>('/auth/me', { signal: AbortSignal.timeout?.(15_000) }),
+    // Invitations, before there is a session. The token goes in the body, so it is in no access log.
+    viewInvite: (token: string) => apiRequest<InviteView>('/auth/invites/view', { method: 'POST', body: { token } }),
+    acceptInvite: (body: { token: string; full_name: string; password: string; phone: string | null }) =>
+      apiRequest<AdminSession | TwoFactorChallenge | { sign_in: true }>('/auth/invites/accept', { method: 'POST', body }),
     // Two-step sign-in (a code from an authenticator app).
     verifyTwoFactor: (body: { challenge: string; code: string }) =>
       apiRequest<AdminSession & { recovery_codes_left?: number }>('/auth/2fa/verify', { method: 'POST', body }),
@@ -291,13 +325,22 @@ export const api = {
     remove: (id: string) => apiRequest(`/users/${id}`, { method: 'DELETE' }),
     // Which accounts have two-step sign-in on: id → when it was turned on.
     twoFactor: () => apiRequest<Record<string, string>>('/users/two-factor'),
-    resetTwoFactor: (id: string) => apiRequest(`/users/${id}/two-factor`, { method: 'DELETE' })
+    resetTwoFactor: (id: string) => apiRequest(`/users/${id}/two-factor`, { method: 'DELETE' }),
+    invites: () => apiRequest<AdminInvite[]>('/users/invites'),
+    invite: (body: { email: string; full_name: string | null; role: string; note: string | null; send_email: boolean; origin: string }) =>
+      apiRequest<InviteLink>('/users/invites', { method: 'POST', body }),
+    renewInvite: (id: string, body: { send_email: boolean; origin: string }) =>
+      apiRequest<InviteLink>(`/users/invites/${id}/renew`, { method: 'POST', body }),
+    revokeInvite: (id: string) => apiRequest(`/users/invites/${id}`, { method: 'DELETE' })
   },
   roles: {
-    list: () => apiRequest<Array<{ role: string; permissions: string[] }>>('/roles'),
-    permissions: () => apiRequest<string[]>('/roles/permissions'),
-    updatePermissions: (role: string, permissions: string[]) =>
-      apiRequest(`/roles/${role}/permissions`, { method: 'PUT', body: { permissions } })
+    list: () => apiRequest<AdminRole[]>('/roles'),
+    // custom_roles is false until the roles and invitations migration has been run.
+    modules: () => apiRequest<{ modules: PermissionModule[]; custom_roles: boolean }>('/roles/modules'),
+    create: (body: { name: string; description: string | null; permissions: string[] }) => apiRequest<AdminRole>('/roles', { method: 'POST', body }),
+    update: (key: string, body: { name?: string; description?: string | null; permissions?: string[]; permissions_before?: string[] }) =>
+      apiRequest<AdminRole>(`/roles/${key}`, { method: 'PUT', body }),
+    remove: (key: string) => apiRequest(`/roles/${key}`, { method: 'DELETE' })
   },
   tours: {
     list: (params?: Record<string, QueryValue>) => apiRequest<Paginated<Tour>>(`/tours${queryString(params)}`),
@@ -830,6 +873,12 @@ export const api = {
   exchangeRates: {
     status: () => apiRequest<CurrencyApiState & Record<string, unknown>>('/internal/exchange-rates'),
     refresh: () => apiRequest<CurrencyApiState & Record<string, unknown>>('/internal/exchange-rates/refresh', { method: 'POST' })
+  },
+  // What lodges and camps charge us (CMS → Hotel Rates). Staff only.
+  lodgeRates: {
+    list: () => apiRequest<LodgeRateSummary[]>('/lodge-rates'),
+    get: (lodgeId: string) => apiRequest<LodgeRatesDetail>(`/lodge-rates/${lodgeId}`),
+    save: (lodgeId: string, body: LodgeRatesBody) => apiRequest<LodgeRatesDetail>(`/lodge-rates/${lodgeId}`, { method: 'PUT', body })
   },
   branding: {
     get: () => apiRequest<Record<string, unknown>>('/branding'),

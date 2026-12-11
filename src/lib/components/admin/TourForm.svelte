@@ -14,6 +14,7 @@
     Trash2,
     X
   } from '@lucide/svelte';
+  import { can } from '$lib/admin-session';
   import { api } from '$lib/api/client';
   import AdminButton from '$lib/components/admin/AdminButton.svelte';
   import AdminFormInput from '$lib/components/admin/AdminFormInput.svelte';
@@ -256,7 +257,7 @@
         api.destinations.list({ limit: 100, status: 'all' }),
         api.categories.list({ limit: 100, status: 'all' }),
         api.specialists.list({ limit: 100, status: 'all' }),
-        api.media.list({ file_type: 'image', limit: 100 }),
+        $can('media.view') ? api.media.list({ file_type: 'image', limit: 100 }) : null,
         api.travelStyles.list({ limit: 100, status: 'all' })
       ]);
 
@@ -295,7 +296,7 @@
         }))
         .filter((option, index, options) => option.value && options.findIndex((item) => item.value === option.value) === index);
 
-      mediaItems = media.data.items as MediaItem[];
+      mediaItems = (media?.data.items ?? []) as MediaItem[];
     } catch (requestError) {
       showToast(requestError instanceof Error ? requestError.message : 'Unable to load form options.', 'error');
     } finally {

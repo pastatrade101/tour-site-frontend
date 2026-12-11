@@ -4,21 +4,19 @@
   import { browser } from '$app/environment';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
-  import { api, ApiRequestError, type AdminSession, type TwoFactorSetup } from '$lib/api/client';
+  import { api, ApiRequestError, type AdminSession, type TwoFactorChallenge, type TwoFactorSetup } from '$lib/api/client';
   import { branding } from '$lib/branding';
   import LoginSlider from '$lib/components/admin/LoginSlider.svelte';
   import RecoveryCodes from '$lib/components/admin/RecoveryCodes.svelte';
   import TwoFactorSetupGuide from '$lib/components/admin/TwoFactorSetupGuide.svelte';
-  import { TWO_STEP_LATER_KEY } from '$lib/twoFactorStatus';
-
-  type Slide = { image_url: string; title?: string; subtitle?: string };
+  import { clearStoredAuth, defaultSlides, loadLoginSlides, startedSignIn, storeSession } from '$lib/admin-sign-in';
 
   let email = 'admin@goldfinch.local';
   let password = '';
   let showPassword = false;
   let error = '';
   let loading = false;
-  let slides: Slide[] = [];
+  let slides = defaultSlides;
   let checking = browser && !!localStorage.getItem('admin_token'); // verifying an existing session
   let timedOut = false;
 
@@ -42,30 +40,7 @@
 
   const EXPIRED = 'That sign-in attempt has expired. Enter your email and password again.';
 
-  const clearStoredAuth = () => {
-    localStorage.removeItem('admin_token');
-    localStorage.removeItem('admin_user');
-    localStorage.removeItem('admin_permissions');
-  };
-
-  const defaultSlides: Slide[] = [
-    {
-      image_url: 'https://images.unsplash.com/photo-1516426122078-c23e76319801',
-      title: 'Plan East Africa with confidence',
-      subtitle: 'Honest safari, Kilimanjaro and beach advice from local experts.'
-    }
-  ];
-
-  $: displaySlides = slides.length ? slides : defaultSlides;
   $: brandName = $branding.site_name || 'Goldfinch Adventures';
-
-  const storeSession = (session: AdminSession) => {
-    localStorage.setItem('admin_token', session.token);
-    localStorage.setItem('admin_user', JSON.stringify(session.user));
-    localStorage.setItem('admin_permissions', JSON.stringify(session.user.role === 'super_admin' ? ['*'] : []));
-    // A new sign-in: the reminder to turn two-step sign-in on may be shown again.
-    localStorage.removeItem(TWO_STEP_LATER_KEY);
-  };
 
   /** Back to the email and password, with nothing of the unfinished attempt kept. */
   const startOver = (message = '') => {
@@ -85,6 +60,21 @@
     error = requestError instanceof Error ? requestError.message : fallback;
   };
 
+  /** The password was right; one more step before a session exists. */
+  const nextStep = async (due: TwoFactorChallenge) => {
+    challenge = due.challenge;
+    password = '';
+    code = '';
+    clearTimeout(expiryTimer);
+    expiryTimer = setTimeout(() => startOver(EXPIRED), due.expires_in * 1000);
+    if (due.two_factor === 'setup') {
+      setup = (await api.auth.twoFactorSetup({ challenge })).data;
+      step = 'setup';
+    } else {
+      step = 'code';
+    }
+  };
+
   const login = async () => {
     loading = true;
     error = '';
@@ -96,18 +86,7 @@
         return;
       }
 
-      // The password was right; one more step before a session exists.
-      challenge = data.challenge;
-      password = '';
-      code = '';
-      clearTimeout(expiryTimer);
-      expiryTimer = setTimeout(() => startOver(EXPIRED), data.expires_in * 1000);
-      if (data.two_factor === 'setup') {
-        setup = (await api.auth.twoFactorSetup({ challenge })).data;
-        step = 'setup';
-      } else {
-        step = 'code';
-      }
+      await nextStep(data);
     } catch (requestError) {
       fail(requestError, 'Unable to login.');
     } finally {
@@ -170,36 +149,32 @@
   onMount(async () => {
     timedOut = $page.url.searchParams.get('reason') === 'timeout';
 
+    // Straight from an accepted invitation: the password was just chosen, so carry on with the step after it.
+    const started = startedSignIn.take();
+    if (started) {
+      email = started.email;
+      checking = false;
+      try {
+        await nextStep(started.due);
+      } catch (requestError) {
+        fail(requestError, 'Unable to carry on signing you in. Sign in with your email and new password.');
+      }
+    }
+
     // Already signed in? Verify the token and skip the login screen.
     if (checking) {
       try {
         await api.auth.me();
         await goto('/admin');
         return;
-      } catch {
-        clearStoredAuth(); // stale/expired token — fall through to the form
+      } catch (requestError) {
+        // Only a refused session is dropped: after a lost connection it still works.
+        if (requestError instanceof ApiRequestError && requestError.status === 401) clearStoredAuth();
         checking = false;
       }
     }
 
-    // Slides are managed in Admin → Homepage → "login_slider" (extra_data.slides).
-    try {
-      const res = await api.homepage.get();
-      const sections = (res.data ?? []) as unknown as Array<Record<string, unknown>>;
-      const slider = sections.find((s) => s.section_key === 'login_slider');
-      const extra = (slider?.extra_data ?? {}) as Record<string, unknown>;
-      if (Array.isArray(extra.slides)) {
-        slides = (extra.slides as Array<Record<string, unknown>>)
-          .filter((s) => typeof s.image_url === 'string' && (s.image_url as string).trim())
-          .map((s) => ({
-            image_url: String(s.image_url),
-            title: s.title ? String(s.title) : '',
-            subtitle: s.subtitle ? String(s.subtitle) : ''
-          }));
-      }
-    } catch {
-      // fall back to defaultSlides
-    }
+    slides = await loadLoginSlides();
   });
 </script>
 
@@ -211,7 +186,7 @@
 <main class="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
   <!-- left: brand image slider (desktop) -->
   <div class="relative hidden lg:block">
-    <LoginSlider slides={displaySlides} {brandName} />
+    <LoginSlider {slides} {brandName} />
   </div>
 
   <!-- right: sign-in form -->

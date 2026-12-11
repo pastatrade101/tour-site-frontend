@@ -1,55 +1,10 @@
 <script lang="ts">
   import { page } from '$app/stores';
-  import { onMount, type Component } from 'svelte';
+  import { onMount } from 'svelte';
   import { slide } from 'svelte/transition';
-  import {
-    Bot,
-    CalendarDays,
-    CalendarRange,
-    ChevronDown,
-    ChevronLeft,
-    CircleDollarSign,
-    CircleHelp,
-    ClipboardList,
-    Compass,
-    GitCompare,
-    LayoutTemplate,
-    Heart,
-    CreditCard,
-    FileText,
-    FolderTree,
-    Gauge,
-    Globe,
-    Home,
-    Hotel,
-    Image,
-    Images,
-    LayoutDashboard,
-    ChartColumnBig,
-    Plug,
-    ListCheck,
-    Mail,
-    Map,
-    MapPin,
-    MessageCircle,
-    MessageCircleHeart,
-    Newspaper,
-    Palette,
-    Plane,
-    Route,
-    ScrollText,
-    Search,
-    Settings,
-    ShieldCheck,
-    Signpost,
-    Star,
-    Tags,
-    TriangleAlert,
-    Upload,
-    Users,
-    Waypoints,
-    X
-  } from '@lucide/svelte';
+  import { ChevronDown, ChevronLeft, Search, X } from '@lucide/svelte';
+  import { groups as allGroups, type NavGroup, type NavLink } from '$lib/admin-navigation';
+  import { can } from '$lib/admin-session';
   import { brand } from '$lib/brand';
 
   export let collapsed = false;
@@ -58,102 +13,19 @@
   export let onCloseMobile: () => void = () => {};
   export let onToggleDesktop: () => void = () => {};
 
-  type NavLink = {
-    exact?: boolean;
-    href: string;
-    icon: Component;
-    inactivePlaceholder?: boolean;
-    label: string;
-  };
-
-  type NavGroup = {
-    label: string;
-    links: NavLink[];
-  };
-
-  const groups: NavGroup[] = [
-    { label: 'Dashboard', links: [{ href: '/admin', label: 'Overview', icon: LayoutDashboard, exact: true }, { href: '/admin/analytics', label: 'Analytics', icon: ChartColumnBig }, { href: '/admin/attribution', label: 'Attribution', icon: Waypoints }] },
-    {
-      label: 'Tour Management',
-      links: [
-        { href: '/admin/tours', label: 'Tours', icon: Map, exact: true },
-        { href: '/admin/categories', label: 'Categories', icon: Tags },
-        { href: '/admin/destinations', label: 'Destinations', icon: MapPin },
-        { href: '/admin/lodges', label: 'Lodges & Camps', icon: Hotel },
-        { href: '/admin/specialists', label: 'Tour Specialists', icon: Users },
-        { href: '/admin/activities', label: 'Activities', icon: Compass },
-        { href: '/admin/trip-points', label: 'Start & End Points', icon: Plane },
-        { href: '/admin/itineraries', label: 'Itineraries', icon: Route },
-        { href: '/admin/available-dates', label: 'Available Dates', icon: CalendarDays },
-        { href: '/admin/pricing-options', label: 'Pricing Options', icon: CircleDollarSign },
-        { href: '/admin/exchange-rates', label: 'Exchange Rates', icon: CircleDollarSign },
-        { href: '/admin/tour-details', label: 'Tour Details', icon: ListCheck },
-        { href: '/admin/import', label: 'Import Content (CSV)', icon: Upload }
-      ]
-    },
-    {
-      label: 'Booking Management',
-      links: [
-        { href: '/admin/bookings', label: 'Bookings', icon: ClipboardList },
-        { href: '/admin/quotations', label: 'Quotations', icon: FileText },
-        { href: '/admin/payments', label: 'Payments', icon: CreditCard },
-        { href: '/admin/messages', label: 'Messages', icon: Mail }
-      ]
-    },
-    {
-      label: 'Content Management',
-      links: [
-        { href: '/admin/blog', label: 'Blog', icon: Newspaper, exact: true },
-        { href: '/admin/blog/categories', label: 'Blog Categories', icon: FolderTree },
-        { href: '/admin/gallery', label: 'Gallery', icon: Images },
-        { href: '/admin/media', label: 'Media Library', icon: Image },
-        { href: '/admin/testimonials', label: 'Testimonials', icon: MessageCircleHeart },
-        { href: '/admin/reviews', label: 'Reviews', icon: Star },
-        { href: '/admin/migration-calendar', label: 'Migration Calendar', icon: CalendarRange },
-        { href: '/admin/faqs', label: 'FAQs', icon: CircleHelp },
-        { href: '/admin/safety', label: 'Safety Guide', icon: ShieldCheck },
-        { href: '/admin/travel-styles', label: 'Travel Styles', icon: Heart },
-        { href: '/admin/safari-packages', label: 'Safari Packages', icon: LayoutTemplate },
-        { href: '/admin/comparisons', label: 'Comparisons', icon: GitCompare },
-        { href: '/admin/homepage', label: 'Homepage', icon: Home }
-      ]
-    },
-    {
-      label: 'SEO',
-      links: [
-        { href: '/admin/seo', label: 'SEO Suite', icon: Gauge },
-        { href: '/admin/page-seo', label: 'Page SEO', icon: Globe },
-        { href: '/admin/redirects', label: 'Redirects', icon: Signpost },
-        { href: '/admin/error-logs', label: 'Error Logs', icon: TriangleAlert }
-      ]
-    },
-    {
-      label: 'AI System',
-      links: [
-        { href: '/admin/ai-conversations', label: 'AI Conversations', icon: Bot, exact: true },
-        { href: '/admin/whatsapp', label: 'WhatsApp Inbox', icon: MessageCircle, exact: true },
-        { href: '/admin/ai-usage', label: 'AI Usage & Cost', icon: CircleDollarSign }
-      ]
-    },
-    {
-      label: 'Administration',
-      links: [
-        { href: '/admin/users', label: 'Users', icon: Users },
-        { href: '/admin/roles', label: 'Roles & Permissions', icon: ShieldCheck },
-        { href: '/admin/branding', label: 'Branding', icon: Palette },
-        { href: '/admin/settings', label: 'Settings', icon: Settings },
-        { href: '/admin/settings/integrations', label: 'Integrations', icon: Plug },
-        { href: '/admin/audit-logs', label: 'Audit Logs', icon: ScrollText }
-      ]
-    }
-  ];
+  // Only what this role can open; a group with nothing left goes too.
+  $: groups = allGroups.map((group) => ({ ...group, links: group.links.filter((link) => $can(link.permission)) })).filter((group) => group.links.length > 0);
 
   $: path = $page.url.pathname || currentPath || '/admin';
 
   // All real (non-placeholder) nav targets, used for "longest match wins" so a
   // parent link (e.g. /admin/blog) never stays active on a child route
   // (e.g. /admin/blog/categories) — only the most specific match lights up.
-  const allHrefs = groups.flatMap((group) => group.links.filter((link) => !link.inactivePlaceholder).map((link) => link.href));
+  const allHrefs = allGroups.flatMap((group) => group.links.filter((link) => !link.inactivePlaceholder).map((link) => link.href));
+
+  // A group made of one link has no header. One with a single link left for this role keeps its header,
+  // or the link would look like part of the group above it.
+  const singles = new Set(allGroups.filter((group) => group.links.length <= 1).map((group) => group.label));
 
   const matchScore = (currentPath: string, href: string) => {
     // The /admin root is a prefix of every admin route, so it only matches exactly.
@@ -211,8 +83,8 @@
     }
 
     const next: Record<string, boolean> = {};
-    for (const group of groups) {
-      if (group.links.length <= 1) continue;
+    for (const group of allGroups) {
+      if (singles.has(group.label)) continue;
       // Respect a saved choice; otherwise open only the group with the active route.
       next[group.label] = group.label in saved ? Boolean(saved[group.label]) : groupHasActive(activeHref, group);
     }
@@ -225,7 +97,7 @@
   $: if (ready && path !== lastPath) {
     lastPath = path;
     for (const group of groups) {
-      if (group.links.length > 1 && groupHasActive(activeHref, group) && !expanded[group.label]) {
+      if (!singles.has(group.label) && groupHasActive(activeHref, group) && !expanded[group.label]) {
         expanded = { ...expanded, [group.label]: true };
         persist();
       }
@@ -303,7 +175,7 @@
       {/if}
 
       {#each visibleGroups as group}
-        {@const single = group.links.length <= 1}
+        {@const single = singles.has(group.label)}
         {@const groupActive = groupHasActive(activeHref, group)}
         {@const open = searching || collapsed || single || (ready ? Boolean(expanded[group.label]) : groupActive)}
         <section>
