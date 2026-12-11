@@ -268,11 +268,11 @@
           <input bind:value={search} type="search" placeholder={$t('ui.search_stays_or_destinations')} class="h-12 w-full border-0 border-b border-ink/20 bg-transparent pl-10 pr-4 text-sm outline-none transition placeholder:text-ink/40 focus:border-goldfinch-gold" />
         </label>
         <div class="grid grid-cols-2 gap-2 sm:flex">
-          <select bind:value={activeDestination} class="h-12 min-w-0 border-0 border-b border-ink/20 bg-transparent px-2 text-sm font-semibold text-heading outline-none focus:border-goldfinch-gold">
+          <select bind:value={activeDestination} class="gf-select h-12 min-w-0 border-0 border-b border-ink/20 bg-transparent px-2 [--select-inset:0.5rem] text-sm font-semibold text-heading outline-none focus:border-goldfinch-gold">
             <option value="all">{$t('label.all_destinations')}</option>
             {#each destinations as destination}<option value={destination}>{destination}</option>{/each}
           </select>
-          <select bind:value={sortBy} class="h-12 min-w-0 border-0 border-b border-ink/20 bg-transparent px-2 text-sm font-semibold text-heading outline-none focus:border-goldfinch-gold">
+          <select bind:value={sortBy} class="gf-select h-12 min-w-0 border-0 border-b border-ink/20 bg-transparent px-2 [--select-inset:0.5rem] text-sm font-semibold text-heading outline-none focus:border-goldfinch-gold">
             <option value="recommended">{$t('sort.recommended')}</option><option value="destination">{$t('ui.by_destination')}</option><option value="name">{$t('ui.name_az')}</option>
           </select>
         </div>

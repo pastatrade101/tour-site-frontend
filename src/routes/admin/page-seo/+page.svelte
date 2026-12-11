@@ -175,7 +175,7 @@
 
 <div class="mx-auto grid w-full max-w-[1200px] gap-6">
   <AdminPageHeader
-    eyebrow="Administration"
+    eyebrow="SEO"
     title="Page SEO"
     description="Per-page title, meta, Open Graph, canonical and robots overrides. A page with no row here keeps the site defaults — nothing changes until you add one."
     actionLabel="New Override"

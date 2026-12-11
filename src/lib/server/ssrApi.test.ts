@@ -69,6 +69,7 @@ describe('addresses and paths', () => {
     assert.equal(isPublicContentPath('/api/plan-drafts/abc'), false);
     assert.equal(isPublicContentPath('/api/trip/session'), false);
     assert.equal(isPublicContentPath('/api/toursx'), false);
+    assert.equal(isPublicContentPath('/api/redirects/resolve'), false);
   });
 
   it('reads integers from the environment with safe fallbacks', () => {

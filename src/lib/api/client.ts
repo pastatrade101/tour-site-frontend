@@ -3,6 +3,7 @@ import { API_URL } from '$lib/config/env';
 import { DEFAULT_LOCALE, localeFromPath } from '$lib/i18n';
 import type { EntityTranslations, Language, TranslationRecord } from '$lib/types';
 import type { LegalDefaults } from '$lib/legal';
+import type { FocusItem, LinkReport, PublicSeo, RunProgress, SearchConnection, SearchDetail, SearchLine, SearchReport, SeoAudit, SeoContentChange, SeoImage, SeoInventory, SeoOverview, SeoSettings } from '$lib/seoTypes';
 import type { Activity, AdvisorDonePayload, AdvisorMeta, AdvisorPageContext, AdvisorRecommendation, AiChatResponse, ApiResponse, BlogPost, BlogTopicGroup, Comparison, CurrencyApiState, Destination, FAQ, Lodge, MigrationEntry, PageSeo, Paginated, Review, ReviewSummary, SafariPackage, SafetyTopic, Specialist, Testimonial, Tour, TourCategory, TravelStyle, TripPoint } from '$lib/types';
 
 type QueryValue = string | number | boolean | undefined | null;
@@ -749,6 +750,36 @@ export const api = {
     create: (body: Record<string, unknown>) => apiRequest('/page-seo', { method: 'POST', body }),
     update: (id: string, body: Record<string, unknown>) => apiRequest(`/page-seo/${id}`, { method: 'PUT', body }),
     remove: (id: string) => apiRequest(`/page-seo/${id}`, { method: 'DELETE' })
+  },
+  seo: {
+    /** Public: link rules and extra structured data the website applies while drawing a page. */
+    public: () => apiRequest<PublicSeo>('/public/seo'),
+    overview: (days = 30) => apiRequest<SeoOverview>(`/seo/overview${queryString({ days })}`),
+    inventory: (fresh = false) => apiRequest<SeoInventory>(`/seo/inventory${queryString({ fresh: fresh || undefined })}`),
+    focus: () => apiRequest<{ ready: boolean; items: FocusItem[] }>('/seo/focus'),
+    saveFocus: (type: string, id: string, body: { keywords: string[]; is_pillar: boolean }) => apiRequest(`/seo/focus/${type}/${id}`, { method: 'PUT', body }),
+    saveContent: (items: SeoContentChange[]) => apiRequest<{ saved: number; failed: Array<{ type: string; id: string; message: string }> }>('/seo/content', { method: 'PUT', body: { items } }),
+    links: () => apiRequest<LinkReport>('/seo/links'),
+    linkProgress: () => apiRequest<RunProgress>('/seo/links/progress'),
+    checkLinks: (urls?: string[]) => apiRequest<RunProgress>('/seo/links/check', { method: 'POST', body: urls ? { urls } : {} }),
+    ignoreLink: (id: string, is_ignored: boolean) => apiRequest(`/seo/links/${id}`, { method: 'PUT', body: { is_ignored } }),
+    audits: (kind: string) => apiRequest<{ items: SeoAudit[]; run: RunProgress }>(`/seo/audits${queryString({ kind })}`),
+    auditProgress: () => apiRequest<RunProgress>('/seo/audits/progress'),
+    runSiteAudit: () => apiRequest<RunProgress>('/seo/audits/site', { method: 'POST', body: {} }),
+    runCompetitor: (url: string) => apiRequest<SeoAudit>('/seo/audits/competitor', { method: 'POST', body: { url } }),
+    runSpeed: (path: string, device: 'mobile' | 'desktop') => apiRequest<SeoAudit>('/seo/audits/speed', { method: 'POST', body: { path, device } }),
+    importSchema: (url: string) => apiRequest<{ url: string; reason: string | null; items: Array<Record<string, unknown>> }>('/seo/schema/import', { method: 'POST', body: { url } }),
+    searchConnection: (fresh = false) => apiRequest<SearchConnection>(`/seo/search/connection${queryString({ fresh: fresh || undefined })}`),
+    searchReport: (days: number, country?: string) => apiRequest<SearchReport>(`/seo/search/report${queryString({ days, country })}`),
+    searchDetail: (params: { days: number; keyword?: string; path?: string }) => apiRequest<SearchDetail>(`/seo/search/detail${queryString(params)}`),
+    tracked: (days: number) => apiRequest<Array<{ keyword: string; data: SearchLine | null }>>(`/seo/search/tracked${queryString({ days })}`),
+    checkIndex: (paths: string[]) => apiRequest<SeoAudit>('/seo/search/index', { method: 'POST', body: { paths } }),
+    images: () => apiRequest<SeoImage[]>('/seo/images'),
+    saveImages: (items: Array<{ source: string; id: string; alt: string }>) => apiRequest<{ saved: number; failed: number }>('/seo/images', { method: 'PUT', body: { items } }),
+    settings: () => apiRequest<{ settings: SeoSettings; indexnow_file: string | null }>('/seo/settings'),
+    saveSettings: (settings: SeoSettings) => apiRequest<{ settings: SeoSettings; indexnow_file: string | null }>('/seo/settings', { method: 'PUT', body: settings as unknown as Record<string, unknown> }),
+    sendReport: () => apiRequest<{ sent: number; total: number }>('/seo/report', { method: 'POST', body: {} }),
+    indexNow: (paths: string[]) => apiRequest<{ submitted: number }>('/seo/indexnow', { method: 'POST', body: { paths } })
   },
   homepage: {
     get: (params?: Record<string, QueryValue>) => apiRequest<Record<string, unknown>[]>(`/homepage${queryString(params)}`),

@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import SeoDrawer from '$lib/components/admin/seo/SeoDrawer.svelte';
+  import { editParam } from '$lib/components/admin/seo/editParam';
   import { fade, scale } from 'svelte/transition';
   import { Edit, Plus, Search, Trash2, X } from '@lucide/svelte';
   import { api } from '$lib/api/client';
@@ -341,7 +343,11 @@
     return new Intl.DateTimeFormat('en', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value));
   };
 
-  onMount(loadDestinations);
+  onMount(() => {
+    void loadDestinations();
+    const wanted = editParam();
+    if (wanted) void api.destinations.get(wanted).then((response) => openEditModal(response.data as Destination)).catch(() => showToast('This destination could not be opened. Find it in the list below.', 'error'));
+  });
 </script>
 
 <ToastStack {toasts} on:dismiss={dismissToast} />
@@ -443,9 +449,14 @@
           <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-forest/70">{editingDestination ? 'Edit destination' : 'New destination'}</p>
           <h2 class="mt-2 text-2xl font-bold tracking-normal text-ink">{editingDestination ? editingDestination.name : 'Create Destination'}</h2>
         </div>
-        <button class="grid h-10 w-10 place-items-center rounded-2xl border border-ink/10 bg-surface text-ink shadow-sm transition hover:bg-sand" type="button" aria-label="Close modal" on:click={closeModal}>
-          <X size={18} />
-        </button>
+        <div class="flex items-center gap-2">
+          {#if editingDestination}
+            <SeoDrawer type="destinations" entityId={editingDestination.id} record={{ ...editingDestination, ...form }} saved={editingDestination} bind:title={form.meta_title} bind:description={form.meta_description} bind:shareImage={form.og_image_url} on:toast={(event) => showToast(event.detail.message, event.detail.type)} />
+          {/if}
+          <button class="grid h-10 w-10 place-items-center rounded-2xl border border-ink/10 bg-surface text-ink shadow-sm transition hover:bg-sand" type="button" aria-label="Close modal" on:click={closeModal}>
+            <X size={18} />
+          </button>
+        </div>
       </div>
 
       <form class="mt-6 grid gap-5" on:submit|preventDefault={saveDestination}>

@@ -1,8 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { fade, scale } from 'svelte/transition';
-  import { CheckCircle2, RotateCcw, Search, Signpost, TriangleAlert, Trash2, X } from '@lucide/svelte';
+  import { CheckCircle2, Download, RotateCcw, Search, Signpost, TriangleAlert, Trash2, X } from '@lucide/svelte';
   import { api } from '$lib/api/client';
+  import { downloadCsv } from '$lib/csv';
   import AdminButton from '$lib/components/admin/AdminButton.svelte';
   import AdminEmptyState from '$lib/components/admin/AdminEmptyState.svelte';
   import AdminFormInput from '$lib/components/admin/AdminFormInput.svelte';
@@ -83,22 +84,41 @@
   $: unresolvedCount = rows.filter((r) => !r.is_resolved).length;
   $: totalHits = rows.reduce((sum, r) => sum + (Number(r.count) || 0), 0);
 
+  const filters = () => ({
+    search,
+    error_type: typeFilter === 'all' ? undefined : typeFilter,
+    is_resolved: statusFilter === 'all' ? undefined : statusFilter
+  });
+
   const load = async () => {
     loading = true;
     error = '';
     try {
-      const res = await api.errors.list({
-        search,
-        error_type: typeFilter === 'all' ? undefined : typeFilter,
-        is_resolved: statusFilter === 'all' ? undefined : statusFilter,
-        limit: 200
-      });
+      const res = await api.errors.list({ ...filters(), limit: 200 });
       rows = res.data.items as unknown as ErrorLog[];
     } catch (err) {
       error = err instanceof Error ? err.message : 'Unable to load error logs.';
     } finally {
       loading = false;
     }
+  };
+
+  /** Every row the filters leave, not only the ones on screen. */
+  let exporting = false;
+  const exportCsv = async () => {
+    exporting = true;
+    try {
+      const all = new Map<string, ErrorLog>();
+      for (let number = 1; number <= 200; number += 1) {
+        const { data } = await api.errors.list({ ...filters(), limit: 100, page: number });
+        const items = data.items as unknown as ErrorLog[];
+        for (const row of items) all.set(row.id, row);
+        if (items.length < 100) break;
+      }
+      if (!all.size) { showToast('No rows match these filters.', 'error'); return; }
+      downloadCsv('goldfinch-error-logs.csv', [['url', 'type', 'hits', 'came_from', 'first_seen', 'last_seen', 'resolved', 'redirected_to'], ...[...all.values()].map((r) => [r.url, r.error_type, r.count, r.referrer ?? '', r.first_seen_at ?? '', r.last_seen_at ?? '', r.is_resolved ? 'yes' : 'no', r.resolved_to ?? ''])]);
+    } catch (err) { showToast(err instanceof Error ? err.message : 'Unable to export the list.', 'error'); }
+    finally { exporting = false; }
   };
 
   const setResolved = async (r: ErrorLog, resolved: boolean, resolvedTo?: string | null) => {
@@ -162,7 +182,7 @@
 
 <div class="mx-auto grid w-full max-w-[1300px] gap-6">
   <AdminPageHeader
-    eyebrow="Administration"
+    eyebrow="SEO"
     title="Error Logs"
     description="Broken links visitors hit (aggregated by URL). Resolve one by creating a redirect in a single click — the server then sends future visitors straight to the new page."
   />
@@ -192,7 +212,10 @@
     </label>
     <AdminSelect label="Status" name="status_filter" bind:value={statusFilter} options={statusFilterOptions} />
     <AdminSelect label="Type" name="type_filter" bind:value={typeFilter} options={typeFilterOptions} />
-    <AdminButton variant="secondary" on:click={load}>Apply</AdminButton>
+    <div class="flex flex-wrap gap-2">
+      <AdminButton variant="secondary" on:click={load}>Apply</AdminButton>
+      <AdminButton variant="secondary" disabled={exporting} on:click={exportCsv}><Download size={15} />{exporting ? 'Exporting…' : 'Export CSV'}</AdminButton>
+    </div>
   </AdminToolbar>
 
   {#if loading}

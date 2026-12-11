@@ -18,6 +18,7 @@
     CreditCard,
     FileText,
     FolderTree,
+    Gauge,
     Globe,
     Home,
     Hotel,
@@ -118,6 +119,15 @@
       ]
     },
     {
+      label: 'SEO',
+      links: [
+        { href: '/admin/seo', label: 'SEO Suite', icon: Gauge },
+        { href: '/admin/page-seo', label: 'Page SEO', icon: Globe },
+        { href: '/admin/redirects', label: 'Redirects', icon: Signpost },
+        { href: '/admin/error-logs', label: 'Error Logs', icon: TriangleAlert }
+      ]
+    },
+    {
       label: 'AI System',
       links: [
         { href: '/admin/ai-conversations', label: 'AI Conversations', icon: Bot, exact: true },
@@ -133,9 +143,6 @@
         { href: '/admin/branding', label: 'Branding', icon: Palette },
         { href: '/admin/settings', label: 'Settings', icon: Settings },
         { href: '/admin/settings/integrations', label: 'Integrations', icon: Plug },
-        { href: '/admin/redirects', label: 'Redirects', icon: Signpost },
-        { href: '/admin/page-seo', label: 'Page SEO', icon: Globe },
-        { href: '/admin/error-logs', label: 'Error Logs', icon: TriangleAlert },
         { href: '/admin/audit-logs', label: 'Audit Logs', icon: ScrollText }
       ]
     }

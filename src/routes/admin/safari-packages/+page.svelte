@@ -15,6 +15,8 @@
    *     blocks.
    */
   import { onMount, tick } from 'svelte';
+  import SeoDrawer from '$lib/components/admin/seo/SeoDrawer.svelte';
+  import { editParam } from '$lib/components/admin/seo/editParam';
   import { beforeNavigate } from '$app/navigation';
   import { AlertTriangle, CheckCircle2, ArrowLeft, Eye, ExternalLink, Pencil, FileText, Languages, LayoutTemplate, Loader2, Plus, Save, Search } from '@lucide/svelte';
   import AdminFormInput from '$lib/components/admin/AdminFormInput.svelte';
@@ -45,6 +47,7 @@
 
   let open = false;
   let editingId: string | null = null;
+  let savedPackage: Record<string, unknown> | null = null;
   let opening = false;
   let saving = false;
   let formError = '';
@@ -156,6 +159,8 @@
 
   onMount(async () => {
     await loadList();
+    const wanted = rows.find((row) => row.slug === editParam());
+    if (wanted) void startEdit(wanted);
     try {
       const res = await api.tours.list({ status: 'published', limit: 200 });
       tours = (res.data.items ?? []) as Tour[];
@@ -190,6 +195,7 @@
       if (!full?.id) throw new Error('That package could not be loaded.');
 
       editingId = full.id;
+      savedPackage = full as unknown as Record<string, unknown>;
       form = {
         name: full.name ?? '',
         slug: full.slug ?? '',
@@ -406,6 +412,9 @@
     <header class="package-workspace-header">
       <button type="button" class="workspace-back" on:click={closeEditor}><ArrowLeft size={18} /><span>All packages</span></button>
       <div class="workspace-heading"><span>{editingId ? 'EDIT SAFARI PACKAGE' : 'NEW SAFARI PACKAGE'}</span><h2>{form.name || 'Create your safari page'}</h2></div>
+      {#if editingId}
+        <SeoDrawer type="safari_packages" entityId={editingId} record={{ ...form, sections: blocksForSaving(blocks) }} saved={savedPackage} bind:title={form.meta_title} bind:description={form.meta_description} bind:shareImage={form.og_image_url} on:toast={(event) => (toast = event.detail.message)} />
+      {/if}
       <span class="package-status" class:published={form.status === 'published'} class:draft={form.status === 'draft'}>{form.status}</span>
     </header>
     <div class="package-workspace-content">

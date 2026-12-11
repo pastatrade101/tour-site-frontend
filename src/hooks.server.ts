@@ -171,7 +171,7 @@ export const handle: Handle = async ({ event, resolve }) => {
   }
 
   try {
-    const target = `${backendOrigin}/api/redirects/resolve?path=${encodeURIComponent(event.url.pathname)}`;
+    const target = `${backendOrigin}/api/redirects/resolve?path=${encodeURIComponent(event.url.pathname)}&count=1`;
     const res = await ssrApi.fetch(new Request(target), clientAddress(event));
     if (!res.ok) return response;
 

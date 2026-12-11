@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import SeoDrawer from '$lib/components/admin/seo/SeoDrawer.svelte';
+  import { editParam } from '$lib/components/admin/seo/editParam';
   import { fade, scale } from 'svelte/transition';
   import {
     ArrowDown,
@@ -453,6 +455,14 @@
     landing_page_content: landingPageValidation.data
   });
 
+  // What the page will show once saved. Half-typed landing page JSON keeps the last saved content.
+  $: seoRecord = {
+    ...editingCategory,
+    ...form,
+    planning_notes: { costs: form.planning_costs, route: form.planning_route },
+    landing_page_content: landingPageValidation.data ?? (editingCategory as Record<string, unknown> | null)?.landing_page_content ?? null
+  } as Record<string, unknown>;
+
   const saveCategory = async () => {
     if (saving) return;
     attemptedSave = true;
@@ -525,7 +535,11 @@
     return new Intl.DateTimeFormat('en', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(value));
   };
 
-  onMount(loadCategories);
+  onMount(() => {
+    void loadCategories();
+    const wanted = editParam();
+    if (wanted) void api.categories.get(wanted).then((response) => openEditModal(response.data as unknown as Category)).catch(() => showToast('This category could not be opened. Find it in the list below.', 'error'));
+  });
 </script>
 
 <ToastStack {toasts} on:dismiss={dismissToast} />
@@ -632,9 +646,14 @@
             <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-forest/70">{editingCategory ? 'Edit category' : 'New category'}</p>
             <h2 class="mt-1 truncate text-xl font-bold tracking-normal text-ink sm:text-2xl">{editingCategory ? editingCategory.name : 'Create Tour Category'}</h2>
           </div>
-          <button class="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-ink/10 bg-surface text-ink shadow-sm transition hover:bg-sand" type="button" aria-label="Close modal" on:click={closeModal}>
-            <X size={18} />
-          </button>
+          <div class="flex shrink-0 items-center gap-2">
+            {#if editingCategory}
+              <SeoDrawer type="tour_categories" entityId={editingCategory.id} record={seoRecord} saved={editingCategory as unknown as Record<string, unknown>} bind:title={form.meta_title} bind:description={form.meta_description} bind:shareImage={form.seo_image_url} on:toast={(event) => showToast(event.detail.message, event.detail.type)} />
+            {/if}
+            <button class="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-ink/10 bg-surface text-ink shadow-sm transition hover:bg-sand" type="button" aria-label="Close modal" on:click={closeModal}>
+              <X size={18} />
+            </button>
+          </div>
         </div>
 
         <div class="flex gap-1 overflow-x-auto rounded-2xl border border-ink/10 bg-surface p-1.5 shadow-sm">

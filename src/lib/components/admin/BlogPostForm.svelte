@@ -13,6 +13,7 @@
   import ToastStack from './ToastStack.svelte';
   import AdminTranslationTabs from './AdminTranslationTabs.svelte';
   import BlogGuideEditor from './BlogGuideEditor.svelte';
+  import SeoDrawer from './seo/SeoDrawer.svelte';
   import { emptyGuide, normaliseGuide, type EditableGuide } from '$lib/blogBlocks';
   import { internalLinks, type LinkGroup } from '$lib/internalLinks';
   import type { BlogPost } from '$lib/types';
@@ -152,6 +153,7 @@
     try {
       const res = await api.blog.get(postId);
       const post = res.data as Record<string, unknown>;
+      savedPost = post;
 
       form = {
         author_name: String(post.author_name ?? ''),
@@ -182,6 +184,11 @@
       loading = false;
     }
   };
+
+  let savedPost: Record<string, unknown> | null = null;
+  let seoDrawer: SeoDrawer | undefined;
+  // The same shape the website reads: a simple article has no guide sections.
+  $: seoRecord = { ...form, blog_categories: { slug: categorySlugs[form.category_id] ?? '' }, guide: { ...guide, sections: layout === 'guide' ? guide.sections : [] } };
 
   // ─── save ─────────────────────────────────────────────────────────────────
 
@@ -221,9 +228,12 @@
     try {
       if (mode === 'edit' && postId) {
         await api.blog.update(postId, payload);
+        savedPost = { ...savedPost, ...payload, blog_categories: { slug: categorySlugs[form.category_id] ?? '' } };
         showToast('Blog post updated successfully.');
       } else {
-        await api.blog.create(payload);
+        const created = await api.blog.create(payload);
+        const newId = (created.data as { id?: string } | null)?.id;
+        if (newId) await seoDrawer?.saveFor(newId);
         showToast('Blog post created successfully.');
         setTimeout(() => goto('/admin/blog'), 1000);
         return;
@@ -255,6 +265,10 @@
     <ErrorState message={error} />
   {:else}
     <form class="grid gap-6" on:submit|preventDefault={save}>
+      <!-- Stays in reach while the article scrolls. -->
+      <div class="sticky top-3 z-20 flex justify-end">
+        <SeoDrawer bind:this={seoDrawer} type="blog_posts" entityId={mode === 'edit' && postId ? postId : null} record={seoRecord} saved={savedPost} bind:title={form.meta_title} bind:description={form.meta_description} bind:shareImage={form.og_image_url} on:toast={(event) => showToast(event.detail.message, event.detail.type)} />
+      </div>
 
       <!-- main content card -->
       <div class="grid gap-5 rounded-[10px] border border-ink/10 bg-surface p-6 shadow-[0_18px_50px_rgba(57,61,50,0.06)]">

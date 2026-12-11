@@ -3,7 +3,7 @@
   import { page } from '$app/stores';
   import { afterNavigate, goto } from '$app/navigation';
   import { env as publicEnv } from '$env/dynamic/public';
-  import { onMount } from 'svelte';
+  import { onMount, setContext } from 'svelte';
   import '../app.css';
   import Navbar from '$lib/components/public/Navbar.svelte';
   import Footer from '$lib/components/public/Footer.svelte';
@@ -25,6 +25,8 @@
   import { defaultPageLocales, disallowsIndexing, isPrivateOrUtilityPath, siteOrigin as resolveSiteOrigin } from '$lib/seoPolicy';
   import { organizationFactsLd, type PageSeo } from '$lib/seo';
   import { KNOWN_LOCALES, stripLocale } from '$lib/i18n';
+  import { AUTO_LINKS, type AutoLinker } from '$lib/autoLinks';
+  import { fillTemplate, locationsLd, templatesFor, typeOfRoute } from '$lib/seoTemplates';
   import { loadPublicSettings } from '$lib/settings';
   import { initCurrency } from '$lib/currency';
   import { cdnUrl, unreadableShareImage } from '$lib/img';
@@ -118,6 +120,26 @@
 
   // Company facts from Settings (the ones the footer shows), each only when set.
   $: organizationFacts = organizationFactsLd(data.organization);
+
+  // ── SEO suite (Admin → SEO): automatic links, schema templates, offices ────
+  // One object per visit, read by every RichText on the page. Filled during
+  // set-up as well, so the first server render already has the links.
+  const autoLinker: AutoLinker = { rules: [], path: '', locale: DEFAULT_LOCALE, used: new Map() };
+  setContext(AUTO_LINKS, autoLinker);
+  const prepareLinks = (rules: AutoLinker['rules'], path: string, locale: string) => Object.assign(autoLinker, { rules, path, locale });
+  prepareLinks(data.seoSuite?.link_rules ?? [], stripLocale($page.url.pathname), data.locale ?? DEFAULT_LOCALE);
+  $: prepareLinks(isAdmin ? [] : data.seoSuite?.link_rules ?? [], stripLocale($page.url.pathname), activeLocale);
+
+  $: seoPath = stripLocale($page.url.pathname);
+  $: suiteActive = Boolean(data.seoSuite) && !isAdmin && !$page.error && !disallowsIndexing(seoRobots);
+  $: extraStructured = suiteActive && data.seoSuite
+    ? [
+        ...templatesFor(data.seoSuite.schema_templates, { type: typeOfRoute($page.route.id), path: seoPath })
+          .map((item) => fillTemplate(item.data, { title: seoTitle, description: seoDescription, url: seoCanonical, image: seoOgImage }) as Record<string, unknown> | undefined),
+        // Offices belong on the pages about the company, not on every tour.
+        ...(['/', '/contact', '/about'].includes(seoPath) ? locationsLd(data.seoSuite.locations, orgUrl) : [])
+      ].filter((item): item is Record<string, unknown> => Boolean(item))
+    : [];
 
   let smoothScrollCleanup: (() => void) | undefined;
 
@@ -338,6 +360,9 @@
 {#if seoStructured}
   <JsonLd data={seoStructured} />
 {/if}
+{#each extraStructured as item, index (index)}
+  <JsonLd data={item} />
+{/each}
 
 {#if !isAdmin}
   <NavigationProgress />

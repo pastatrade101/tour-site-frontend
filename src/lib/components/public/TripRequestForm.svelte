@@ -601,7 +601,7 @@
           <span class={labelCls}>{inline ? $t('label.language') : $t('form.preferred_language')} <span class="gf-req">*</span></span>
           <span class="relative block">
             <Globe size={16} class={iconCls} />
-            <select required aria-invalid={Boolean(errors.language)} class={`${fieldCls} appearance-none`} bind:value={language} on:change={() => { languageChosen = true; clearErr('language'); }}>
+            <select required aria-invalid={Boolean(errors.language)} class={fieldCls} bind:value={language} on:change={() => { languageChosen = true; clearErr('language'); }}>
               <option value="" disabled>{inline ? $t('ui.select') : $t('form.select_language')}</option>
               {#each LANGUAGES as l}<option value={l.code}>{l.label}</option>{/each}
             </select>

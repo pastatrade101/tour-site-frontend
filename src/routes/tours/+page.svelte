@@ -437,7 +437,7 @@
           <div class="flex w-full items-center gap-2 sm:w-auto">
             <label class="flex h-10 flex-1 items-center gap-2 rounded-[8px] border border-ink/15 bg-surface px-3 text-sm text-ink/70 sm:flex-none">
               {$t('label.sort')}
-              <select class="min-w-0 flex-1 bg-transparent text-sm font-semibold text-ink outline-none" bind:value={sort} aria-label={$t('a11y.sort_tours')}>
+              <select class="gf-select min-w-0 flex-1 [--select-inset:0px] bg-transparent text-sm font-semibold text-ink outline-none" bind:value={sort} aria-label={$t('a11y.sort_tours')}>
                 <option value="recommended">{$t('sort.recommended')}</option>
                 <option value="price_asc">{$t('sort.price_asc')}</option>
                 <option value="price_desc">{$t('sort.price_desc')}</option>

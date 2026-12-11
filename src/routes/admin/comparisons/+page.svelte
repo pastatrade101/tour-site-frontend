@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import SeoDrawer from '$lib/components/admin/seo/SeoDrawer.svelte';
+  import { editParam } from '$lib/components/admin/seo/editParam';
   import { fade, scale } from 'svelte/transition';
   import { Edit, GitCompare, Plus, Search, Trash2, X } from '@lucide/svelte';
   import { api } from '$lib/api/client';
@@ -38,6 +40,8 @@
     status: 'archived' | 'draft' | 'published';
     is_featured?: boolean;
     sort_order?: number | null;
+    seo_title?: string | null;
+    meta_title?: string | null;
     meta_description?: string | null;
     created_at?: string;
     updated_at?: string;
@@ -68,6 +72,7 @@
     status: 'draft' as Comparison['status'],
     is_featured: false,
     sort_order: '0',
+    seo_title: '',
     meta_description: ''
   });
 
@@ -139,6 +144,7 @@
       status: c.status,
       is_featured: Boolean(c.is_featured),
       sort_order: c.sort_order != null ? String(c.sort_order) : '0',
+      seo_title: c.seo_title ?? c.meta_title ?? '',
       meta_description: c.meta_description ?? ''
     };
     slugManuallyEdited = true;
@@ -146,6 +152,9 @@
   };
 
   const closeModal = () => { modalOpen = false; editing = null; form = emptyForm(); slugManuallyEdited = false; };
+
+  // The form keeps the table and questions as lines of text; the website reads lists.
+  $: seoRecord = { ...form, dimensions: textToDims(form.dimensions), faqs: textToFaqs(form.faqs) };
 
   const save = async () => {
     if (!form.title.trim()) { showToast('Title is required.', 'error'); return; }
@@ -169,6 +178,7 @@
       status: form.status,
       is_featured: form.is_featured,
       sort_order: Number.isFinite(sort) ? sort : 0,
+      seo_title: form.seo_title.trim() || null,
       meta_description: form.meta_description.trim() || null
     };
     try {
@@ -199,7 +209,11 @@
   };
 
   const fmt = (v?: string) => v ? new Intl.DateTimeFormat('en', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(v)) : '-';
-  onMount(load);
+  onMount(() => {
+    void load();
+    const wanted = editParam();
+    if (wanted) void api.comparisons.get(wanted).then((response) => openEdit(response.data as Comparison)).catch(() => showToast('This comparison could not be opened. Find it in the list below.', 'error'));
+  });
 </script>
 
 <ToastStack {toasts} on:dismiss={dismissToast} />
@@ -286,9 +300,14 @@
           <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-forest/70">{editing ? 'Edit comparison' : 'New comparison'}</p>
           <h2 class="mt-1 text-2xl font-bold text-ink">{editing ? editing.title : 'Create Comparison'}</h2>
         </div>
-        <button class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-ink/10 bg-surface text-ink shadow-sm transition hover:bg-sand" type="button" aria-label="Close" on:click={closeModal}>
-          <X size={18} />
-        </button>
+        <div class="flex shrink-0 items-center gap-2">
+          {#if editing}
+            <SeoDrawer type="comparisons" entityId={editing.id} record={{ ...editing, ...seoRecord }} saved={editing as unknown as Record<string, unknown>} bind:title={form.seo_title} bind:description={form.meta_description} on:toast={(event) => showToast(event.detail.message, event.detail.type)} />
+          {/if}
+          <button class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-ink/10 bg-surface text-ink shadow-sm transition hover:bg-sand" type="button" aria-label="Close" on:click={closeModal}>
+            <X size={18} />
+          </button>
+        </div>
       </div>
 
       <div class="mt-6 grid gap-4">
@@ -331,7 +350,10 @@
           </label>
         </div>
 
-        <AdminFormInput label="Meta description" name="meta_description" bind:value={form.meta_description} />
+        <div class="grid gap-4 sm:grid-cols-2">
+          <AdminFormInput label="SEO title" name="seo_title" bind:value={form.seo_title} />
+          <AdminFormInput label="Meta description" name="meta_description" bind:value={form.meta_description} />
+        </div>
       </div>
 
       <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

@@ -11,6 +11,8 @@
    * Typography lives in this component so every long-form field on the site
    * reads the same. Pass size/colour through `className` — children inherit it.
    */
+  import { getContext, onDestroy } from 'svelte';
+  import { AUTO_LINKS, linkPhrases, plainToHtml, type AutoLinker } from '$lib/autoLinks';
   import { hasRichContent, looksLikeHtml, sanitizeRichText } from '$lib/richText';
 
   export let value: string | null | undefined = '';
@@ -19,9 +21,16 @@
   /** Renders nothing at all when the field is empty, so callers can gate on it. */
   export let element: 'div' | 'article' = 'div';
 
+  // Phrases linked automatically (Admin → SEO → Links). Absent in the CMS and
+  // empty while the feature is off; links are added after sanitising.
+  const linker = getContext<AutoLinker | undefined>(AUTO_LINKS);
+  const owner = Symbol('text');
+  onDestroy(() => linker?.used.forEach((claims) => claims.delete(owner)));
+
   $: raw = String(value ?? '');
   $: isRich = looksLikeHtml(raw);
-  $: html = isRich ? sanitizeRichText(raw) : '';
+  $: linking = Boolean(linker?.rules.length);
+  $: html = !isRich ? '' : linking ? linkPhrases(sanitizeRichText(raw), linker!, owner) : sanitizeRichText(raw);
   // Pre-editor content: blank lines separate paragraphs, single newlines are
   // line breaks (preserved by white-space: pre-line rather than by <br>).
   $: paragraphs = isRich
@@ -30,6 +39,11 @@
         .split(/\n{2,}/)
         .map((paragraph) => paragraph.trim())
         .filter(Boolean);
+  // One call for the whole field, so a phrase is still linked once. A blank
+  // line cannot occur inside a paragraph, which makes it a safe separator.
+  $: linkedParagraphs = linking && paragraphs.length
+    ? linkPhrases(paragraphs.map(plainToHtml).join('\n\n'), linker!, owner).split('\n\n')
+    : null;
   $: visible = hasRichContent(raw);
 </script>
 
@@ -37,6 +51,10 @@
   <svelte:element this={element} class="rich {className}">
     {#if isRich}
       {@html html}
+    {:else if linkedParagraphs}
+      {#each linkedParagraphs as paragraph}
+        <p class="whitespace-pre-line">{@html paragraph}</p>
+      {/each}
     {:else}
       {#each paragraphs as paragraph}
         <p class="whitespace-pre-line">{paragraph}</p>

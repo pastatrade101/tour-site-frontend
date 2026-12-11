@@ -59,7 +59,11 @@ const PUBLIC_CONTENT_PREFIXES = [
   '/api/page-seo'
 ];
 
+/** Under a prefix above, but every visit has to reach the API: each use of a redirect is counted. */
+const NEVER_SHARED = '/api/redirects/resolve';
+
 export const isPublicContentPath = (pathname: string): boolean =>
+  pathname !== NEVER_SHARED &&
   PUBLIC_CONTENT_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 
 const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;

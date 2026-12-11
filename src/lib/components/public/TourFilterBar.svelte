@@ -138,7 +138,7 @@
         <div class="mx-auto grid max-w-xl gap-6">
           <section class="filter-group">
             <label class="filter-title" for="mobile-tour-destination">{$t('filter.destination')}</label>
-            <select id="mobile-tour-destination" class="mobile-select" value={destSlug} on:change={(e) => dispatch('destination', e.currentTarget.value)}>
+            <select id="mobile-tour-destination" class="gf-select mobile-select" value={destSlug} on:change={(e) => dispatch('destination', e.currentTarget.value)}>
               <option value="">{$t('label.all_destinations')}</option>
               {#each destinationOptions as d (d.slug)}<option value={d.slug}>{d.name}</option>{/each}
             </select>
@@ -418,8 +418,8 @@
     min-height: 3rem;
     border: 1px solid rgb(var(--c-ink) / 0.14);
     border-radius: 9px;
-    background: rgb(var(--c-surface));
-    padding-inline: 0.875rem;
+    background-color: rgb(var(--c-surface));
+    padding-inline: 0.875rem 2.5rem;
     color: rgb(var(--c-heading));
     font-size: 0.875rem;
     font-weight: 650;

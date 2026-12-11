@@ -3,12 +3,13 @@ import { API_URL } from '$lib/config/env';
 import { cachedJson } from '$lib/cache';
 import { localeFromPath } from '$lib/i18n';
 import { isPrivateOrUtilityPath, type SeoOverride } from '$lib/seoPolicy';
+import type { PublicSeo } from '$lib/seoTypes';
 import type { Language } from '$lib/types';
 
 /** Resolve language and SEO before rendering, including on server requests. */
 export const load: LayoutLoad = async ({ fetch, url }) => {
   const locale = localeFromPath(url.pathname);
-  const [languages, seoOverride, publicSettings] = await Promise.all([
+  const [languages, seoOverride, publicSettings, seoSuite] = await Promise.all([
     cachedJson<{ data?: Language[] }>(`${API_URL}/translations/languages`, fetch)
       .then((body) => body.data ?? []).catch(() => [] as Language[]),
     (async (): Promise<SeoOverride | null> => {
@@ -27,7 +28,12 @@ export const load: LayoutLoad = async ({ fetch, url }) => {
     // A CMS default share image must be available during SSR; client-only
     // settings were too late for social crawlers and link previews.
     cachedJson<{ data?: Record<string, unknown> }>(`${API_URL}/public/settings`, fetch)
-      .then((body) => body.data ?? {}).catch(() => ({} as Record<string, unknown>))
+      .then((body) => body.data ?? {}).catch(() => ({} as Record<string, unknown>)),
+    // Automatic links and extra structured data (Admin → SEO). Everything in
+    // it is optional, so a failure only means the page goes without.
+    isPrivateOrUtilityPath(url.pathname)
+      ? null
+      : cachedJson<{ data?: PublicSeo }>(`${API_URL}/public/seo`, fetch).then((body) => body.data ?? null).catch(() => null)
   ]);
   const rawDefaultOgImage = publicSettings.default_og_image_url;
   const defaultOgImage = typeof rawDefaultOgImage === 'string' ? rawDefaultOgImage.trim() : '';
@@ -49,5 +55,5 @@ export const load: LayoutLoad = async ({ fetch, url }) => {
   // The site-wide fallbacks an editor set in Settings → SEO, for any page
   // that does not supply its own title and description.
   const seoDefaults = { title: text('default_meta_title'), description: text('default_meta_description') };
-  return { locale, languages, seoOverride, defaultOgImage, organization, seoDefaults };
+  return { locale, languages, seoOverride, defaultOgImage, organization, seoDefaults, seoSuite };
 };

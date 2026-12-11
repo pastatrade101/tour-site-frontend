@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import SeoDrawer from '$lib/components/admin/seo/SeoDrawer.svelte';
+  import { editParam } from '$lib/components/admin/seo/editParam';
   import { fade, scale } from 'svelte/transition';
   import { Edit, Heart, Plus, Search, Trash2, X } from '@lucide/svelte';
   import { api } from '$lib/api/client';
@@ -136,6 +138,9 @@
   const closeModal = () => { modalOpen = false; editing = null; form = emptyForm(); slugManuallyEdited = false; };
   const lines = (v: string) => v.split('\n').map((x) => x.trim()).filter(Boolean);
 
+  // The form keeps lists as lines of text; the website reads lists.
+  $: seoRecord = { ...form, emotional_promise: form.emotional_promise.join('\n\n'), desires: lines(form.desires), concerns: lines(form.concerns) };
+
   const save = async () => {
     if (!form.name.trim()) { showToast('Name is required.', 'error'); return; }
     saving = true;
@@ -184,7 +189,11 @@
   };
 
   const fmt = (v?: string) => v ? new Intl.DateTimeFormat('en', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(v)) : '-';
-  onMount(load);
+  onMount(() => {
+    void load();
+    const wanted = editParam();
+    if (wanted) void api.travelStyles.get(wanted).then((response) => openEdit(response.data as TravelStyle)).catch(() => showToast('This travel style could not be opened. Find it in the list below.', 'error'));
+  });
 </script>
 
 <ToastStack {toasts} on:dismiss={dismissToast} />
@@ -273,9 +282,14 @@
           <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-forest/70">{editing ? 'Edit style' : 'New style'}</p>
           <h2 class="mt-1 text-2xl font-bold text-ink">{editing ? editing.name : 'Create Travel Style'}</h2>
         </div>
-        <button class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-ink/10 bg-surface text-ink shadow-sm transition hover:bg-sand" type="button" aria-label="Close" on:click={closeModal}>
-          <X size={18} />
-        </button>
+        <div class="flex shrink-0 items-center gap-2">
+          {#if editing}
+            <SeoDrawer type="travel_styles" entityId={editing.id} record={{ ...editing, ...seoRecord }} saved={editing as unknown as Record<string, unknown>} bind:title={form.seo_title} bind:description={form.meta_description} on:toast={(event) => showToast(event.detail.message, event.detail.type)} />
+          {/if}
+          <button class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl border border-ink/10 bg-surface text-ink shadow-sm transition hover:bg-sand" type="button" aria-label="Close" on:click={closeModal}>
+            <X size={18} />
+          </button>
+        </div>
       </div>
 
       <div class="mt-6 grid gap-4">

@@ -27,6 +27,7 @@
   import AdminToolbar from '$lib/components/admin/AdminToolbar.svelte';
   import MediaPicker from '$lib/components/admin/MediaPicker.svelte';
   import SeoPanel from '$lib/components/admin/SeoPanel.svelte';
+  import SeoDrawer from '$lib/components/admin/seo/SeoDrawer.svelte';
   import ErrorState from '$lib/components/public/ErrorState.svelte';
   import LoadingState from '$lib/components/public/LoadingState.svelte';
   import ToastStack from '$lib/components/admin/ToastStack.svelte';
@@ -444,6 +445,8 @@
     showToast(message, 'error');
   };
 
+  let seoDrawer: SeoDrawer | undefined;
+
   const saveTour = async () => {
     if (saving) return;
     attemptedSave = true;
@@ -459,7 +462,9 @@
         await api.tours.update(tourId, payload());
         showToast('Tour updated successfully.');
       } else {
-        await api.tours.create(payload());
+        const created = await api.tours.create(payload());
+        const newId = (created.data as { id?: string } | null)?.id;
+        if (newId) await seoDrawer?.saveFor(newId);
         showToast('Tour created successfully.');
       }
 
@@ -506,26 +511,39 @@
       carries a display utility would lose to it.
     -->
     <form class="grid gap-6" novalidate on:submit|preventDefault={saveTour}>
-      <div class="flex gap-1 overflow-x-auto rounded-2xl border border-ink/10 bg-surface p-1.5 shadow-sm">
-        {#each TABS as [tab, Icon, label] (tab)}
-          <!-- Translations needs a saved tour to attach to. -->
-          {#if tab !== 'translations' || (mode === 'edit' && tourId)}
-            <button
-              class={`flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/20 ${
-                activeTab === tab ? 'bg-forest text-white shadow-sm' : 'text-ink/55 hover:bg-sand/50 hover:text-ink'
-              }`}
-              type="button"
-              aria-current={activeTab === tab}
-              on:click={() => selectTab(tab)}
-            >
-              <Icon size={15} />
-              {label}
-              {#if tabError[tab]}
-                <span class="h-1.5 w-1.5 rounded-full bg-clay" title="Something here is blocking the save"></span>
-              {/if}
-            </button>
-          {/if}
-        {/each}
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex min-w-0 flex-1 gap-1 overflow-x-auto rounded-2xl border border-ink/10 bg-surface p-1.5 shadow-sm">
+          {#each TABS as [tab, Icon, label] (tab)}
+            <!-- Translations needs a saved tour to attach to. -->
+            {#if tab !== 'translations' || (mode === 'edit' && tourId)}
+              <button
+                class={`flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/20 ${
+                  activeTab === tab ? 'bg-forest text-white shadow-sm' : 'text-ink/55 hover:bg-sand/50 hover:text-ink'
+                }`}
+                type="button"
+                aria-current={activeTab === tab}
+                on:click={() => selectTab(tab)}
+              >
+                <Icon size={15} />
+                {label}
+                {#if tabError[tab]}
+                  <span class="h-1.5 w-1.5 rounded-full bg-clay" title="Something here is blocking the save"></span>
+                {/if}
+              </button>
+            {/if}
+          {/each}
+        </div>
+        <SeoDrawer
+          bind:this={seoDrawer}
+          type="tours"
+          entityId={mode === 'edit' && tourId ? tourId : null}
+          record={{ ...loadedTour, ...form }}
+          saved={mode === 'edit' ? loadedTour : null}
+          bind:title={form.seo_title}
+          bind:description={form.meta_description}
+          bind:shareImage={form.og_image_url}
+          on:toast={(event) => showToast(event.detail.message, event.detail.type)}
+        />
       </div>
 
       <!-- ── Basics ──────────────────────────────────────────────────────── -->

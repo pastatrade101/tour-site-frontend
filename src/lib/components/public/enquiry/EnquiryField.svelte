@@ -178,7 +178,7 @@
   {:else if field.kind === 'phone'}
     <div class="grid grid-cols-[112px_minmax(0,1fr)] gap-2">
       <select
-        class="{INPUT} {H} appearance-none border-transparent px-2.5 font-semibold"
+        class="gf-select {INPUT} {H} border-transparent px-2.5 font-semibold [--select-inset:0.5rem]"
         aria-label={$t('ui.country_dialling_code')}
         value={dialCode}
         on:change={(event) => setPhone(event.currentTarget.value, phoneNumber)}
@@ -314,7 +314,7 @@
   {:else if field.kind === 'select'}
     <select
       {id}
-      class="{INPUT} {H} appearance-none"
+      class="gf-select {INPUT} {H}"
       class:border-transparent={!error}
       class:border-red-400={error}
       aria-describedby={describedBy}

@@ -3,6 +3,7 @@
   import { ArrowLeft, ArrowRight, Eye, Plus, Save, X } from '@lucide/svelte';
   import { api, ApiRequestError, type ApiFieldError } from '$lib/api/client';
   import AdminRichText from './AdminRichText.svelte';
+  import SeoDrawer from './seo/SeoDrawer.svelte';
   import MediaPicker from './MediaPicker.svelte';
   import AdminLodgeMedia from './AdminLodgeMedia.svelte';
   import AdminTranslationTabs from './AdminTranslationTabs.svelte';
@@ -95,6 +96,7 @@
     <header class="z-30 flex shrink-0 items-center gap-4 border-b border-ink/10 bg-surface px-4 py-3 shadow-sm md:px-8">
       <div class="min-w-0 flex-1"><p class="text-[10px] font-bold uppercase tracking-[.16em] text-forest/70">Accommodation CMS</p><h2 class="truncate text-xl font-bold text-heading">{editing?'Edit property':'New property'}</h2></div>
       {#if savedId}<a class="hidden h-10 items-center gap-2 rounded-lg border border-ink/10 px-4 text-sm font-bold md:inline-flex" href={`/accommodation/${form.slug}`} target="_blank"><Eye size={15}/> Preview</a>{/if}
+      {#if editing?.id}<SeoDrawer type="lodges" entityId={editing.id} record={form} saved={editing} bind:title={form.seo_title} bind:description={form.meta_description} bind:shareImage={form.social_image_url}/>{/if}
       <button class="grid h-10 w-10 place-items-center rounded-lg border border-ink/10" type="button" aria-label="Close" on:click={()=>dispatch('close')}><X size={18}/></button>
     </header>
     <nav class="no-scrollbar z-20 flex shrink-0 gap-1 overflow-x-auto border-b border-ink/10 bg-surface px-3 py-2 md:px-8">

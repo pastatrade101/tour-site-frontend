@@ -34,14 +34,17 @@
     '/admin/roles': 'Roles and Permissions',
     '/admin/audit-logs': 'Audit Logs',
     '/admin/ai-conversations': 'AI Conversations',
-    '/admin/whatsapp': 'WhatsApp Inbox'
+    '/admin/whatsapp': 'WhatsApp Inbox',
+    '/admin/page-seo': 'Page SEO',
+    '/admin/redirects': 'Redirects',
+    '/admin/error-logs': 'Error Logs'
   };
 
   $: path = $page.url.pathname;
   $: isLogin = path === '/admin/login';
   $: isPackagePreview = path === '/admin/safari-packages/preview';
   $: isJournalPreview = path === '/admin/blog/preview';
-  $: title = titles[path] ?? 'Admin';
+  $: title = titles[path] ?? (/^\/admin\/seo(\/|$)/.test(path) ? 'SEO' : 'Admin');
   $: if (browser && !isLogin && !localStorage.getItem('admin_token')) goto('/admin/login');
 </script>
 

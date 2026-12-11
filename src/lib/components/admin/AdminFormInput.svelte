@@ -7,6 +7,8 @@
   export let required = false;
   /** Optional min for type="number" inputs. */
   export let min: number | undefined = undefined;
+  /** Optional latest value. On a date field it also stops the year at four digits. */
+  export let max: string | number | undefined = undefined;
   /**
    * For type="number". Left out, a browser only accepts whole numbers and
    * refuses to submit "-3.25025" — which is how a destination ended up with
@@ -27,6 +29,7 @@
     {placeholder}
     {required}
     {min}
+    {max}
     {step}
   />
   {#if counter}

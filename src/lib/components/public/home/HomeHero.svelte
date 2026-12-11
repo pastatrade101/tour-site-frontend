@@ -301,7 +301,7 @@
               <span class="hero-planner-label mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-white/70">{$t('hero.who_travelling')}</span>
               <select
                 bind:value={traveller}
-                class="hero-planner-select h-11 w-full rounded-[8px] border border-white/20 bg-surface/95 px-3 text-[14px] text-heading focus:outline-none focus:ring-2 focus:ring-goldfinch-gold"
+                class="gf-select hero-planner-select h-11 w-full rounded-[8px] border border-white/20 bg-surface/95 px-3 text-[14px] text-heading focus:outline-none focus:ring-2 focus:ring-goldfinch-gold"
               >
                 <option value="">{$t('hero.select_travellers')}</option>
                 {#each resolvedTravellerOptions as option}<option value={option.value}>{option.label}</option>{/each}
@@ -312,7 +312,7 @@
               <span class="hero-planner-label mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-white/70">{$t('hero.experience')}</span>
               <select
                 bind:value={focus}
-                class="hero-planner-select h-11 w-full rounded-[8px] border border-white/20 bg-surface/95 px-3 text-[14px] text-heading focus:outline-none focus:ring-2 focus:ring-goldfinch-gold"
+                class="gf-select hero-planner-select h-11 w-full rounded-[8px] border border-white/20 bg-surface/95 px-3 text-[14px] text-heading focus:outline-none focus:ring-2 focus:ring-goldfinch-gold"
               >
                 <option value="">{$t('hero.pick_focus')}</option>
                 {#each experiences as e}<option value={e.label}>{e.label}</option>{/each}
@@ -579,6 +579,7 @@
       height: 2.625rem;
       border-radius: 0.65rem;
       padding-inline: 0.65rem 1.85rem;
+      --select-inset: 0.55rem;
       font-size: 0.8125rem;
       line-height: 1.1;
     }
