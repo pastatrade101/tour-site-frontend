@@ -113,6 +113,10 @@
         Link.configure({
           openOnClick: false,
           autolink: true,
+          // Only a typed full address (http/https or www.) or an email links
+          // itself; a missing space such as "Serengeti.Game" stays text instead
+          // of becoming a broken link to http://Serengeti.Game.
+          shouldAutoLink: (value: string) => /^(https?:\/\/|www\.)/i.test(value) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
           // Matches the sanitizer's href allowlist exactly.
           protocols: ['http', 'https', 'mailto', 'tel'],
           HTMLAttributes: { rel: 'noopener noreferrer' }

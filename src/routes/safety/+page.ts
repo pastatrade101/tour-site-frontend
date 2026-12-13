@@ -1,7 +1,9 @@
 import type { PageLoad } from './$types';
 import { API_URL } from '$lib/config/env';
 import { cachedJson } from '$lib/cache';
-import { localeFromPath, withLocale } from '$lib/i18n';
+import { localeFromPath, withLocale, type KnownLocale } from '$lib/i18n';
+import { translateIn } from '$lib/i18n/ui';
+import { titleWithBrand } from '$lib/seo';
 import type { Destination, SafetyTopic } from '$lib/types';
 
 type Items<T> = { data?: { items?: T[] } };
@@ -22,9 +24,10 @@ export const load: PageLoad = async ({ fetch, url }) => {
     destinations: (destinations.status === 'fulfilled' ? destinations.value?.data?.items ?? [] : [])
       .filter((d) => d.safety_overview)
       .map((d) => ({ id: d.id, slug: d.slug, name: d.name, safety_overview: d.safety_overview })),
-    // The page's own title and description, written once by the root layout.
+    // The page's own title (in the visitor's language) and description,
+    // written once by the root layout.
     seo: {
-      title: 'Health & Safety Guide | Goldfinch Adventures',
+      title: titleWithBrand(null, translateIn(locale as KnownLocale, 'pg_safety.meta_title')),
       description: 'Honest health and safety guidance for safaris in Tanzania, Kenya and Rwanda — vaccinations, wildlife, insurance and our 24/7 support.'
     }
   };

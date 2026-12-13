@@ -8,7 +8,7 @@
  */
 import { toMetaText } from '$lib/richText';
 import { titleWithBrand } from '$lib/seo';
-import { TOUR_SHARE_IMAGE_FIELDS, resolveDescription, resolveTourTitle } from '$lib/seoPreview';
+import { LODGE_DESCRIPTION_FIELDS, TOUR_SHARE_IMAGE_FIELDS, resolveDescription, resolveTourTitle } from '$lib/seoPreview';
 import { scorePage, type ScoreInput, type ScoreResult } from '$lib/seoScore';
 
 export const SEO_TYPES = ['tours', 'blog_posts', 'destinations', 'tour_categories', 'lodges', 'travel_styles', 'safari_packages', 'comparisons'] as const;
@@ -80,7 +80,7 @@ export const SEO_SPECS: Record<SeoType, TypeSpec> = {
     path: (row) => `/accommodation/${str(row, 'slug')}`,
     edit: listEdit('lodges'),
     title: (row) => brandTitle(row, 'name', 'seo_title', 'meta_title'),
-    description: (row) => toMetaText(first(row, 'meta_description', 'why_we_recommend', 'description'), 170),
+    description: (row) => resolveDescription(row, LODGE_DESCRIPTION_FIELDS).text,
     schema: ['LodgingBusiness', 'BreadcrumbList']
   },
   travel_styles: {

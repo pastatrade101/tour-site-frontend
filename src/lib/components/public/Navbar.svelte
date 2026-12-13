@@ -445,7 +445,7 @@
   <!-- ── main row: logo · navigation · actions ───────────────────────────── -->
   <div class="mx-auto flex h-16 w-full max-w-[1500px] items-stretch justify-between gap-4 px-4 text-white">
     <a href="/" class="flex shrink-0 items-center gap-2.5" aria-label={$t('ui.goldfinch_adventures_home')} on:click={() => activateLink('/')}>
-      <img src="/favicon1.png" alt="Goldfinch Adventures" class="h-9 w-9 shrink-0 object-contain" />
+      <img src="/favicon1.png" alt="Goldfinch Adventures" width="100" height="100" class="h-9 w-9 shrink-0 object-contain" />
       <span class="text-lg font-extrabold tracking-normal text-white">Goldfinch</span>
     </a>
 
@@ -705,7 +705,7 @@
       <aside class="absolute right-0 top-0 flex h-dvh w-[86vw] min-w-[300px] max-w-[380px] touch-pan-y flex-col overflow-y-auto overscroll-contain border-l border-ink/10 bg-surface px-5 py-5 shadow-[-20px_0_55px_rgba(0,0,0,0.12)]" transition:fly={{ x: 60, duration: 200 }}>
         <div class="flex items-center justify-between gap-4">
           <a href="/" class="flex shrink-0 items-center gap-2.5" on:click={() => activateLink('/')}>
-            <img src="/favicon1.png" alt="Goldfinch Adventures" class="h-10 w-10 shrink-0 object-contain" />
+            <img src="/favicon1.png" alt="Goldfinch Adventures" width="100" height="100" class="h-10 w-10 shrink-0 object-contain" />
             <div class="leading-none">
               <p class="text-xl font-extrabold tracking-normal text-heading">Goldfinch</p>
               <p class="mt-1 text-xs font-semibold text-ink/70">Adventures</p>

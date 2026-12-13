@@ -51,6 +51,20 @@
   ];
 
   const FALLBACK_ICONS = [Compass, MapPinned, HeartHandshake, ReceiptText, Heart, Link2];
+  /*
+   * Real pixel sizes of the bundled default icons, so the browser can reserve
+   * their box before they load. An icon uploaded in the CMS has an unknown
+   * size, so it gets no width/height and lays out exactly as before.
+   */
+  const DEFAULT_ICON_SIZES = new Map<string, { width: number; height: number }>([
+    ['/images/icons-home/icon-planned.png', { width: 180, height: 200 }],
+    ['/images/icons-home/icon-local-knowledge.png', { width: 180, height: 200 }],
+    ['/images/icons-home/icon-real-support.png', { width: 180, height: 200 }],
+    ['/images/icons-home/icon-transparent-planning.png', { width: 180, height: 200 }],
+    ['/images/icons-home/icon-we-care.png', { width: 180, height: 200 }],
+    ['/images/icons-home/icon-connected.png', { width: 180, height: 200 }]
+  ]);
+  const defaultIconSize = (src: string | undefined) => (src ? DEFAULT_ICON_SIZES.get(src.trim()) : undefined);
   const iconFor = (index: number) => FALLBACK_ICONS[index % FALLBACK_ICONS.length];
   const featureText = (feature: WhyFeature) => feature.text?.trim() || feature.body?.trim() || '';
 
@@ -81,12 +95,15 @@
       <div class="mt-14 flex flex-wrap justify-center gap-x-11 gap-y-14">
         {#each visibleFeatures as feature, index (feature.title)}
           {@const FallbackIcon = iconFor(index)}
+          {@const iconSize = defaultIconSize(feature.icon_url || feature.icon)}
           <article class="max-w-[300px] flex-1 basis-[240px] text-center">
             <div class="flex h-16 items-end justify-center">
               {#if feature.icon_url || feature.icon}
                 <img
                   src={cdnUrl(feature.icon_url || feature.icon)}
                   alt=""
+                  width={iconSize?.width}
+                  height={iconSize?.height}
                   loading="lazy"
                   class="h-16 w-auto object-contain"
                 />

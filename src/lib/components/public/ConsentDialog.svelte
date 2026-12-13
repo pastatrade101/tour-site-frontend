@@ -178,7 +178,7 @@
   <!-- Brand header, as the rest of the site shows it. -->
   <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-6 py-5 sm:px-8">
     <span class="flex items-center gap-3">
-      <img src="/favicon1.png" alt="" class="h-10 w-10 object-contain sm:h-11 sm:w-11" />
+      <img src="/favicon1.png" alt="" width="100" height="100" class="h-10 w-10 object-contain sm:h-11 sm:w-11" />
       <span class="whitespace-nowrap font-serif text-lg font-semibold leading-tight text-heading sm:text-xl">Goldfinch Adventures</span>
     </span>
     {#if fromLink}

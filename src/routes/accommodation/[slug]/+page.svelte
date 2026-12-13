@@ -278,7 +278,9 @@
       {#if lodge?.rooms?.length}
         <div class="mt-12" use:fadeUpOnScroll={{ y: 14 }}>
           <span class="block h-px w-16 bg-goldfinch-gold"></span>
-          <p class="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-clay">{$t('ui.rooms_suites')}</p>
+          <!-- h2 so the room names (h3) sit under a section heading; font-sans
+               keeps the label's look, since global h1-h4 rules switch to serif. -->
+          <h2 class="mt-6 font-sans text-xs font-bold uppercase tracking-[0.2em] text-clay">{$t('ui.rooms_suites')}</h2>
           <p class="mt-2 max-w-2xl text-sm leading-6 text-ink/60">See the room styles available at {lodge.name}, including the details that matter when we match your stay to the route.</p>
           <div class="mt-5 grid gap-5">
             {#each lodge.rooms as room}
@@ -301,7 +303,7 @@
       {/if}
 
       {#if lodge?.show_rates_publicly && lodge?.rates?.length}
-        <div class="mt-12" use:fadeUpOnScroll={{ y: 14 }}><span class="block h-px w-16 bg-goldfinch-gold"></span><p class="mt-6 text-xs font-bold uppercase tracking-[0.2em] text-clay">{$t('ui.seasonal_guide_rates')}</p><p class="mt-2 text-sm leading-6 text-ink/60">{$t('ui.indicative_property_rates_only_your')}</p><div class="mt-5 overflow-hidden rounded-xl border border-ink/10">{#each lodge.rates as rate}<div class="grid gap-3 border-b border-ink/10 bg-surface p-4 last:border-0 sm:grid-cols-[1fr_auto] sm:items-center"><div><h3 class="font-bold text-heading">{rate.season_name || enumLabel((rate as any).season_type || '')}</h3><p class="mt-1 text-xs text-ink/50">{rate.valid_from} – {rate.valid_until} · {enumLabel(rate.meal_plan)}</p></div><p class="text-sm font-extrabold text-forest">{rate.currency} {rate.double_rate ?? rate.rack_rate ?? rate.single_rate ?? 'On request'} <span class="font-medium text-ink/45">· {enumLabel(rate.pricing_basis)}</span></p></div>{/each}</div></div>
+        <div class="mt-12" use:fadeUpOnScroll={{ y: 14 }}><span class="block h-px w-16 bg-goldfinch-gold"></span><h2 class="mt-6 font-sans text-xs font-bold uppercase tracking-[0.2em] text-clay">{$t('ui.seasonal_guide_rates')}</h2><p class="mt-2 text-sm leading-6 text-ink/60">{$t('ui.indicative_property_rates_only_your')}</p><div class="mt-5 overflow-hidden rounded-xl border border-ink/10">{#each lodge.rates as rate}<div class="grid gap-3 border-b border-ink/10 bg-surface p-4 last:border-0 sm:grid-cols-[1fr_auto] sm:items-center"><div><h3 class="font-bold text-heading">{rate.season_name || enumLabel((rate as any).season_type || '')}</h3><p class="mt-1 text-xs text-ink/50">{rate.valid_from} – {rate.valid_until} · {enumLabel(rate.meal_plan)}</p></div><p class="text-sm font-extrabold text-forest">{rate.currency} {rate.double_rate ?? rate.rack_rate ?? rate.single_rate ?? 'On request'} <span class="font-medium text-ink/45">· {enumLabel(rate.pricing_basis)}</span></p></div>{/each}</div></div>
       {/if}
 
       {#if lodge?.experiences?.length}
@@ -309,6 +311,9 @@
       {/if}
 
       {#if included.length || excluded.length}
+        <!-- Visually hidden h2: the Included / Not included h3s need a parent
+             section heading even when there are no rooms or rates above. -->
+        <h2 class="sr-only">{$t('ui.whats_included')}</h2>
         <div class="mt-12 grid gap-5 sm:grid-cols-2" use:fadeUpOnScroll={{ y: 14 }}>{#if included.length}<div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-5"><h3 class="font-serif text-xl font-semibold text-heading">{$t('ui.included')}</h3><ul class="mt-3 space-y-2">{#each included as item}<li class="text-sm leading-6 text-ink/70">✓ {item.title}</li>{/each}</ul></div>{/if}{#if excluded.length}<div class="rounded-xl border border-ink/10 bg-canvas p-5"><h3 class="font-serif text-xl font-semibold text-heading">{$t('ui.not_included')}</h3><ul class="mt-3 space-y-2">{#each excluded as item}<li class="text-sm leading-6 text-ink/70">— {item.title}</li>{/each}</ul></div>{/if}</div>
       {/if}
 

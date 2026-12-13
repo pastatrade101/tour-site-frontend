@@ -11,6 +11,12 @@ import { titleWithBrand } from '$lib/seo';
 
 /** The fields a tour's search description is taken from, first filled wins. */
 export const TOUR_DESCRIPTION_FIELDS = ['meta_description', 'short_description', 'full_description'] as const;
+/**
+ * The same for a lodge or camp page (routes/accommodation/[slug]). A lodge's
+ * meta description is not translatable, so on a language page the translated
+ * "why we recommend it" wins over the English meta description.
+ */
+export const LODGE_DESCRIPTION_FIELDS = ['meta_description', 'why_we_recommend', 'description'] as const;
 /** The images a tour's share card uses, first filled wins. */
 export const TOUR_SHARE_IMAGE_FIELDS = ['og_image_url', 'main_image_url', 'banner_image_url'] as const;
 

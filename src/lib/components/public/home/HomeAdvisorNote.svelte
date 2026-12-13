@@ -92,6 +92,16 @@
       : columns;
 
   const FALLBACK_ICONS = [Compass, SlidersHorizontal];
+  /*
+   * Real pixel sizes of the bundled default icons, so the browser can reserve
+   * their box before they load. An icon set in the CMS has an unknown size, so
+   * it gets no width/height and lays out exactly as before.
+   */
+  const DEFAULT_ICON_SIZES = new Map<string, { width: number; height: number }>([
+    ['/images/icons-home/icon-big-choices.png', { width: 1375, height: 1144 }],
+    ['/images/icons-home/icon-quiet-details.png', { width: 1375, height: 1144 }]
+  ]);
+  const defaultIconSize = (src: string | undefined) => (src ? DEFAULT_ICON_SIZES.get(src.trim()) : undefined);
   const initials = (name: string) =>
     name
       .trim()
@@ -153,10 +163,18 @@
           <div class="grid gap-9 sm:grid-cols-2">
             {#each visibleColumns as column, index (column.title)}
               {@const FallbackIcon = FALLBACK_ICONS[index % FALLBACK_ICONS.length]}
+              {@const iconSize = defaultIconSize(column.icon_url)}
               <div>
                 <div class="flex items-center gap-2.5">
                   {#if column.icon_url}
-                    <img src={cdnUrl(column.icon_url)} alt="" loading="lazy" class="h-11 w-11 object-contain" />
+                    <img
+                      src={cdnUrl(column.icon_url)}
+                      alt=""
+                      width={iconSize?.width}
+                      height={iconSize?.height}
+                      loading="lazy"
+                      class="h-11 w-11 object-contain"
+                    />
                   {:else}
                     <span class="grid h-11 w-11 place-items-center text-clay"><FallbackIcon size={32} strokeWidth={1.4} /></span>
                   {/if}

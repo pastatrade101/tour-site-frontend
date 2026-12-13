@@ -1016,6 +1016,7 @@
   "pg_safety.with_questions_in_the_meantime": "per qualsiasi domanda nel frattempo.",
   "pg_safety.by_destination_description": "Una rapida panoramica per ogni regione — le note complete su salute e sicurezza sono in ogni pagina di destinazione.",
   "pg_safety.cta_body": "Il nostro team organizza questi viaggi ogni giorno ed è felice di parlare di qualsiasi cosa — salute, assicurazione, fauna o logistica — prima che tu prenda un impegno.",
+  "pg_safety.meta_title": "Guida alla salute e alla sicurezza",
   "destinations_cta.body": "Dicci più o meno quando vorresti partire e cosa ti piacerebbe vedere, e i nostri pianificatori in Tanzania costruiranno un itinerario su misura per te.",
   "destinations_cta.count_one": "{count} destinazione tra cui scegliere",
   "destinations_cta.count_other": "{count} destinazioni tra cui scegliere",
@@ -1035,6 +1036,7 @@
   "pg_destinations.matching_destinations": "Destinazioni corrispondenti",
   "pg_destinations.result_count": "{shown} di {total}",
   "pg_destinations.try_a_different_filter": "Prova un altro filtro o cerca un parco, un’isola o una regione — oppure inizia dai luoghi che i nostri specialisti consigliano di più.",
+  "pg_destinations.meta_title": "Destinazioni in Tanzania e a Zanzibar",
   "pg_destinations_slug.tab_why_visit": "Perché andare",
   "pg_destinations_slug.tab_best_time": "Periodo migliore",
   "pg_destinations_slug.tab_trips": "Viaggi",
@@ -1981,5 +1983,8 @@
   "compare.derived_destinations": "Dove vanno i safari che confronti:",
   "compare.derived_guides": "Chi segue i safari che confronti:",
   "compare.derived_change": "Puoi sostituirne o rimuoverne qualcuno, oppure aggiungere i tuoi.",
-  "compare.derived_more": " Anche in questi safari: {list}."
+  "compare.derived_more": " Anche in questi safari: {list}.",
+  "pg_safari_packages.meta_title": "Pacchetti safari",
+  "pg_safari_styles.meta_title": "Tipi di safari",
+  "pg_contact.meta_title": "Contatta uno specialista di safari"
 }

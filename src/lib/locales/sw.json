@@ -1016,6 +1016,7 @@
   "pg_safety.with_questions_in_the_meantime": "ukiwa na maswali yoyote kwa sasa.",
   "pg_safety.by_destination_description": "Muhtasari mfupi kwa kila eneo — maelezo kamili ya afya na usalama yako kwenye ukurasa wa kila eneo.",
   "pg_safety.cta_body": "Timu yetu hupanga safari hizi kila siku na iko tayari kujadili jambo lolote — afya, bima, wanyamapori au mipango ya usafiri — kabla hujafanya uamuzi.",
+  "pg_safety.meta_title": "Mwongozo wa Afya na Usalama",
   "destinations_cta.body": "Tuambie takriban ni lini ungependa kusafiri na ungependa kuona nini, na wapangaji wetu nchini Tanzania wataunda njia kulingana na hayo.",
   "destinations_cta.count_one": "Eneo {count} la kuchagua",
   "destinations_cta.count_other": "Maeneo {count} ya kuchagua",
@@ -1035,6 +1036,7 @@
   "pg_destinations.matching_destinations": "Maeneo yanayolingana",
   "pg_destinations.result_count": "{shown} kati ya {total}",
   "pg_destinations.try_a_different_filter": "Jaribu kichujio kingine au tafuta hifadhi, kisiwa au eneo — au anza na maeneo ambayo wataalamu wetu wanayapendekeza zaidi.",
+  "pg_destinations.meta_title": "Maeneo ya Tanzania na Zanzibar",
   "pg_destinations_slug.tab_why_visit": "Kwa nini utembelee",
   "pg_destinations_slug.tab_best_time": "Wakati bora",
   "pg_destinations_slug.tab_trips": "Safari",
@@ -1981,5 +1983,8 @@
   "compare.derived_destinations": "Mahali safari unazolinganisha zinapokwenda:",
   "compare.derived_guides": "Wanaosimamia safari unazolinganisha:",
   "compare.derived_change": "Unaweza kubadilisha au kuondoa yoyote, au kuongeza yako.",
-  "compare.derived_more": " Pia kwenye safari hizi: {list}."
+  "compare.derived_more": " Pia kwenye safari hizi: {list}.",
+  "pg_safari_packages.meta_title": "Pakeji za Safari",
+  "pg_safari_styles.meta_title": "Aina za Safari",
+  "pg_contact.meta_title": "Wasiliana na Mtaalamu wa Safari"
 }

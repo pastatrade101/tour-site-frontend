@@ -113,6 +113,32 @@ const tooManyRequests = (retryAfterSeconds: number) =>
     headers: { 'content-type': 'text/plain; charset=utf-8', 'retry-after': String(retryAfterSeconds), 'cache-control': 'no-store' }
   });
 
+/**
+ * Baseline security headers. Each is set only when the response does not
+ * already carry it, so anything a route or the API chose stays. No
+ * Content-Security-Policy: the site loads analytics, maps and media from
+ * several origins, and a wrong policy would break pages silently.
+ */
+const SECURITY_HEADERS: [string, string][] = [
+  ['strict-transport-security', 'max-age=31536000'],
+  ['x-content-type-options', 'nosniff'],
+  ['referrer-policy', 'strict-origin-when-cross-origin'],
+  ['x-frame-options', 'SAMEORIGIN'],
+  ['permissions-policy', 'camera=(), microphone=(), geolocation=()']
+];
+
+const withSecurityHeaders = (response: Response): Response => {
+  for (const [name, value] of SECURITY_HEADERS) {
+    if (response.headers.has(name)) continue;
+    try {
+      response.headers.set(name, value);
+    } catch {
+      // Immutable headers (a fetched response passed through): leave it as sent.
+    }
+  }
+  return response;
+};
+
 // Never treat these as content pages worth a redirect lookup.
 const SKIP_PREFIX = /^\/(api|_app|@|\.well-known)(\/|$)/;
 const HAS_EXTENSION = /\.[a-z0-9]+$/i;
@@ -128,7 +154,7 @@ export const handle: Handle = async ({ event, resolve }) => {
     const client = clientAddress(event);
     if (client) {
       const verdict = pageLimiter.take(clientKey(client));
-      if (!verdict.allowed) return tooManyRequests(verdict.retryAfterSeconds);
+      if (!verdict.allowed) return withSecurityHeaders(tooManyRequests(verdict.retryAfterSeconds));
     }
   }
 
@@ -140,7 +166,7 @@ export const handle: Handle = async ({ event, resolve }) => {
   // which is what keeps the default language from competing with itself.
   if (prefixed && locale === DEFAULT_LOCALE) {
     const target = stripLocale(event.url.pathname) + event.url.search;
-    return new Response(null, { status: 301, headers: { location: target } });
+    return withSecurityHeaders(new Response(null, { status: 301, headers: { location: target } }));
   }
 
   const response = await resolve(event, {
@@ -149,6 +175,9 @@ export const handle: Handle = async ({ event, resolve }) => {
     transformPageChunk: ({ html }) =>
       locale === DEFAULT_LOCALE ? html : html.replace('<html lang="en"', `<html lang="${locale}"`)
   });
+  // Set on the response itself, so every return below that passes it on
+  // (including the 404 when no redirect matches) carries the headers.
+  withSecurityHeaders(response);
 
   // A page that could not load its content answers 503 (see notFound.ts). Say
   // when to come back, so crawlers retry soon rather than guess. API answers
@@ -180,7 +209,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 
     if (hit?.match && hit.to_path && hit.to_path !== event.url.pathname) {
       const status = hit.status_code && hit.status_code >= 300 && hit.status_code < 400 ? hit.status_code : 301;
-      return new Response(null, { status, headers: { location: hit.to_path } });
+      return withSecurityHeaders(new Response(null, { status, headers: { location: hit.to_path } }));
     }
   } catch {
     // Backend unreachable — fall through to the normal 404 page.

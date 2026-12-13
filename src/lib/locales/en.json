@@ -1016,6 +1016,7 @@
   "pg_safety.with_questions_in_the_meantime": "with any questions in the meantime.",
   "pg_safety.by_destination_description": "A quick overview for each region — full health & safety notes are on every destination page.",
   "pg_safety.cta_body": "Our team plans these trips every day and is happy to talk through anything — health, insurance, wildlife or logistics — before you commit.",
+  "pg_safety.meta_title": "Health & Safety Guide",
   "destinations_cta.body": "Tell us roughly when you would like to travel and what you would like to see, and our planners in Tanzania will shape a route around it.",
   "destinations_cta.count_one": "{count} destination to choose from",
   "destinations_cta.count_other": "{count} destinations to choose from",
@@ -1035,6 +1036,7 @@
   "pg_destinations.matching_destinations": "Matching destinations",
   "pg_destinations.result_count": "{shown} of {total}",
   "pg_destinations.try_a_different_filter": "Try a different filter or search for a park, island or region — or start from the places our specialists recommend most.",
+  "pg_destinations.meta_title": "Destinations in Tanzania & Zanzibar",
   "pg_destinations_slug.tab_why_visit": "Why Visit",
   "pg_destinations_slug.tab_best_time": "Best Time",
   "pg_destinations_slug.tab_trips": "Trips",
@@ -1860,5 +1862,8 @@
   "compare.derived_destinations": "Where your compared safaris go:",
   "compare.derived_guides": "Who looks after your compared safaris:",
   "compare.derived_change": "Replace or remove any of them, or add your own.",
-  "compare.derived_more": " Also on these safaris: {list}."
+  "compare.derived_more": " Also on these safaris: {list}.",
+  "pg_safari_packages.meta_title": "Safari Packages",
+  "pg_safari_styles.meta_title": "Safari Styles",
+  "pg_contact.meta_title": "Contact a Safari Specialist"
 }

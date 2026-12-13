@@ -3,8 +3,8 @@ import type { PageServerLoad } from './$types';
 import { env as publicEnv } from '$env/dynamic/public';
 import type { Lodge, Tour } from '$lib/types';
 import { attachResolvedVariantFields, shareImageOf, type ImageVariantMap } from '$lib/img';
-import { toMetaText } from '$lib/richText';
 import { titleWithBrand } from '$lib/seo';
+import { LODGE_DESCRIPTION_FIELDS, resolveDescription } from '$lib/seoPreview';
 import { missingRecordStatus } from '$lib/notFound';
 import { localeFromPath, withLocale } from '$lib/i18n';
 
@@ -118,11 +118,13 @@ export const load: PageServerLoad = async ({ fetch, params, url }) => {
 
   // The head the page used to write itself, now written once by the root
   // layout: SEO title or name, a short description, and the hero photo (the
-  // gallery cover when one is set, as on the page).
+  // gallery cover when one is set, as on the page). The description follows
+  // the tours' rule (a translated field beats an English fallback, 160
+  // characters), shared with the CMS preview so the two never disagree.
   const cover = (lodge.images ?? []).find((image) => image.is_cover) ?? (lodge.images ?? [])[0];
   const seo = {
     title: titleWithBrand(lodge.seo_title || lodge.meta_title, lodge.name || 'Stay'),
-    description: toMetaText(lodge.meta_description || lodge.why_we_recommend || lodge.description || '', 170),
+    description: resolveDescription(lodge as Record<string, unknown>, LODGE_DESCRIPTION_FIELDS).text,
     ogImage: cover?.image_url ? shareImageOf(cover as Record<string, unknown>, 'image_url') : shareImageOf(lodge as Record<string, unknown>, 'hero_image_url', 'image_url', 'cover_image_url'),
     imageAlt: lodge.name
   };

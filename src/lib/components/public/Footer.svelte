@@ -119,7 +119,7 @@
       <!-- Brand -->
       <div>
         <a href="/" class="flex items-center gap-2.5" aria-label={`${siteName} — ${$t('nav.home')}`}>
-          <img src="/favicon1.png" alt={siteName} class="h-9 w-9 shrink-0 object-contain" />
+          <img src="/favicon1.png" alt={siteName} width="100" height="100" class="h-9 w-9 shrink-0 object-contain" />
           <span class="font-serif text-lg font-semibold text-goldfinch-gold">{siteName}</span>
         </a>
         <p class="mt-4 max-w-sm text-sm leading-relaxed">{statement}</p>
@@ -300,7 +300,7 @@
         <!-- Where staff sign in. It sat in the top bar as a button, competing
              with the one call to action meant for visitors; down here it is
              still one click from every page for the people who need it. -->
-        <a class="transition hover:text-white" href="/admin/login">{$t('nav.staff_login')}</a>
+        <a class="transition hover:text-white" href="/admin/login" rel="nofollow">{$t('nav.staff_login')}</a>
       </nav>
     </div>
   </div>

@@ -231,10 +231,15 @@
       <div class="text-center">
         <p class="font-serif text-xl italic text-clay">{$t('ui.trip_finder')}</p>
         {#key isResults}
-          <h1 class="gf-trip-mobile-heading mx-auto mt-4 max-w-[19rem] text-3xl font-extrabold leading-tight tracking-tight text-heading md:hidden">
+          <!-- One <h1> only. The phone copy is a visual twin hidden from
+               assistive tech; the real h1 below is visually hidden under md
+               (not display:none) so screen readers and crawlers still get it.
+               font-serif + break-words reproduce what the global h1 rules gave
+               the phone copy when it was an h1. -->
+          <p class="gf-trip-mobile-heading mx-auto mt-4 max-w-[19rem] break-words font-serif text-3xl font-extrabold leading-tight tracking-tight text-heading md:hidden" aria-hidden="true">
             {headingText}
-          </h1>
-          <h1 class="mx-auto mt-4 hidden max-w-xl text-[40px] font-extrabold leading-tight tracking-tight text-heading md:block" use:revealHeading>
+          </p>
+          <h1 class="mx-auto mt-4 max-w-xl text-[40px] font-extrabold leading-tight tracking-tight text-heading max-md:sr-only md:block" use:revealHeading>
             {headingText}
           </h1>
         {/key}

@@ -19,6 +19,12 @@
   export let label = '';
   /** A larger, editorial gallery for the package's featured properties. */
   export let featured = false;
+  /**
+   * Heading level for the property name. 4 by default; a page that shows the
+   * card straight under an h2 passes 3 so the outline does not skip a level.
+   * The look is the same at any level (styled by class, not by tag).
+   */
+  export let headingLevel: 2 | 3 | 4 | 5 | 6 = 4;
 
   /**
    * Dictionary keys for the property type — every value the lodge editor can
@@ -108,7 +114,7 @@
       <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="min-w-0">
           {#if featured && stay.accommodation_level}<p class="stay-category">{levelLabel(stay.accommodation_level)}</p>{/if}
-          <h4 class="font-serif text-[19px] font-semibold leading-snug text-heading">{stay.name}</h4>
+          <svelte:element this={`h${headingLevel}`} class="stay-name font-serif text-[19px] font-semibold leading-snug text-heading">{stay.name}</svelte:element>
           {#if featured}
             {#if stay.destinations?.name}<p class="stay-location"><MapPin size={13} />{stay.destinations.name}</p>{/if}
             {#if lodgeType}<p class="mt-1 text-xs text-ink/50">{lodgeType}</p>{/if}
@@ -135,7 +141,7 @@
   .featured-stay .tour-day-accommodation-gallery:has(.stay-photo:nth-child(2)):not(:has(.stay-photo:nth-child(3))) { grid-template-columns:1fr; }
   .featured-stay .tour-day-accommodation-gallery:has(.stay-photo:nth-child(3)):not(:has(.stay-photo:nth-child(4))) { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .featured-stay .tour-day-accommodation-gallery.single-photo .stay-photo { aspect-ratio:16/9; }
-  .featured-stay h4 { font-size:23px; overflow-wrap:anywhere; }
+  .featured-stay .stay-name { font-size:23px; overflow-wrap:anywhere; }
   .featured-stay a { min-height:40px; margin-top:8px; }
   .stay-category { display:inline-block; margin-bottom:10px; padding:4px 8px; border-radius:4px; background:rgb(var(--c-canvas)); color:rgb(var(--c-forest)); font-size:10px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
   .stay-location { display:flex; align-items:center; gap:5px; margin-top:8px; font-size:12px; line-height:1.6; color:rgb(var(--c-ink)/.6); }

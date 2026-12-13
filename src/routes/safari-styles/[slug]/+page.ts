@@ -63,9 +63,17 @@ export const load: PageLoad = async ({ fetch, params, url }) => {
   }
   if (!category?.id) return { ...empty, category };
 
+  // Real properties for the form's comfort-level photos: a few per level, not
+  // every property. SvelteKit inlines the body of each fetch a universal load
+  // makes into the page, so one 100-property list put about 240 KB of lodge
+  // data into every safari-style page to keep three photos. Three per level
+  // leaves room for a property with no photo; same order as the full list.
+  const stayLodges = (level: keyof typeof LEVELS) =>
+    cachedJson<Items<Record<string, unknown>>>(`${API_URL}/lodges?status=published&show_property_publicly=true&accommodation_level=${level}&limit=3`, fetch);
+
   // Everything below is section data and fails soft. The shared page supplies
   // truthful CMS-derived fallbacks so one failed list never takes the route down.
-  const [tours, otherStyles, styleFaqs, generalFaqs, featuredReviews, allReviews, reviewSummary, homeSections, startPoints, galleryItems, lodges] = await Promise.allSettled([
+  const [tours, otherStyles, styleFaqs, generalFaqs, featuredReviews, allReviews, reviewSummary, homeSections, startPoints, galleryItems, budgetLodges, midRangeLodges, luxuryLodges] = await Promise.allSettled([
     // The whole style, not a first page of it: the tours grid filters
     // client-side (days, comfort, price) and the hero states the shortest
     // trip, the longest and the lowest price — and either over a truncated
@@ -85,7 +93,9 @@ export const load: PageLoad = async ({ fetch, params, url }) => {
     cachedJson<Items<Record<string, unknown>>>(`${API_URL}/trip-points?status=published&limit=30`, fetch),
     cachedJson<Items<Record<string, unknown>>>(`${API_URL}/gallery?status=published&media_type=image&limit=14`, fetch),
     // Real properties, one per comfort level, to picture what each level means in the form.
-    cachedJson<Items<Record<string, unknown>>>(`${API_URL}/lodges?status=published&show_property_publicly=true&limit=100`, fetch)
+    stayLodges('BUDGET'),
+    stayLodges('MID_RANGE'),
+    stayLodges('LUXURY')
   ]);
 
   const featured = items(featuredReviews);
@@ -107,7 +117,7 @@ export const load: PageLoad = async ({ fetch, params, url }) => {
     homeSections: homeSections.status === 'fulfilled' ? homeSections.value?.data ?? [] : [],
     startPoints: items(startPoints).filter((point) => ['start', 'both'].includes(String(point.role ?? ''))),
     galleryItems: items(galleryItems),
-    stayPhotos: stayPhotosFrom(items(lodges)),
+    stayPhotos: stayPhotosFrom([...items(budgetLodges), ...items(midRangeLodges), ...items(luxuryLodges)]),
     // The shared layout owns the document head. Supplying this in load keeps
     // category metadata in the initial HTML instead of waiting for hydration.
     seo: {

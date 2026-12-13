@@ -50,6 +50,11 @@
   export let planCta = false;
   /** Compact visual treatment for the tour detail page; disclosure behavior is shared. */
   export let refined = false;
+  /**
+   * Heading level for each day's property name, passed to StayCard. 4 by
+   * default; a page that puts these days directly under an h2 passes 3.
+   */
+  export let stayHeadingLevel: 2 | 3 | 4 | 5 | 6 = 4;
 
   const dispatch = createEventDispatcher<{ plan: { day: number } }>();
 
@@ -236,7 +241,7 @@
 
           {#if day.lodge}
             {@const lodge = day.lodge}
-            <StayCard stay={lodge} extra={media[stayKey(lodge)] ?? []} label={`${$t('nav.accommodation')} - ${lodge.name}`} />
+            <StayCard stay={lodge} extra={media[stayKey(lodge)] ?? []} label={`${$t('nav.accommodation')} - ${lodge.name}`} headingLevel={stayHeadingLevel} />
           {/if}
 
           {#if planCta}

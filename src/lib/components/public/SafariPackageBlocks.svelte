@@ -295,7 +295,7 @@
           {#if title}<h2 class={HEADING}>{title}</h2>{/if}
           {#if intro}<p class={INTRO}>{intro}</p>{/if}
           <div class="package-itinerary mt-8">
-            <ItineraryDays days={itineraryDays} autoloadMedia />
+            <ItineraryDays days={itineraryDays} autoloadMedia stayHeadingLevel={3} />
           </div>
         </div>
       </section>

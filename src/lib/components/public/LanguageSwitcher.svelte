@@ -158,6 +158,22 @@
         {/each}
       </ul>
     {/if}
+
+    <!-- The menu above only exists once opened, so the server HTML carried no
+         link to any other language and crawlers found those pages orphaned.
+         The same links, always rendered but hidden, give them a path in. -->
+    <ul hidden>
+      {#each options as language (language.code)}
+        <li>
+          <a
+            href={localizeHref($page.url.pathname, language.code)}
+            hreflang={language.code}
+            data-locale-switch
+            data-sveltekit-reload>{language.native_name}</a
+          >
+        </li>
+      {/each}
+    </ul>
   </div>
 {:else if activeLanguage}
   <span class="sr-only">Language: {activeLanguage.name}</span>

@@ -1,16 +1,19 @@
 import type { PageServerLoad } from './$types';
 import { env as publicEnv } from '$env/dynamic/public';
 import type { Destination } from '$lib/types';
-import { localeFromPath, withLocale } from '$lib/i18n';
+import { localeFromPath, withLocale, type KnownLocale } from '$lib/i18n';
+import { translateIn } from '$lib/i18n/ui';
+import { titleWithBrand } from '$lib/seo';
 
 type PaginatedBody<T> = { data?: { items?: T[] } };
 
-// The page's own title and description, written once by the root layout.
-const seo = {
-  title: 'Destinations in Tanzania & East Africa | Goldfinch Adventures',
+// The page's own title (in the visitor's language) and description, written
+// once by the root layout.
+const seoFor = (locale: string) => ({
+  title: titleWithBrand(null, translateIn(locale as KnownLocale, 'pg_destinations.meta_title')),
   description:
     'Explore every destination we plan — national parks, the Serengeti ecosystem, the Southern Circuit and the Zanzibar coast — with guidance from a local Tanzania team.'
-};
+});
 
 const apiBase = (origin: string) => {
   const raw = publicEnv.PUBLIC_API_URL?.trim().replace(/\/+$/, '');
@@ -19,6 +22,7 @@ const apiBase = (origin: string) => {
 };
 
 export const load: PageServerLoad = async ({ fetch, url }) => {
+  const seo = seoFor(localeFromPath(url.pathname));
   try {
     const base = apiBase(url.origin);
   // Active locale from the URL prefix; published translations merge on the

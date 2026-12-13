@@ -866,7 +866,7 @@
             <!-- The same renderer the safari-package pages use, so a day card
                  cannot drift between the tour and the page selling it. -->
             <div class="mt-6">
-              <ItineraryDays days={itineraryDays} {lodgeMedia} planCta refined on:plan={() => openPlanner('day-by-day')} />
+              <ItineraryDays days={itineraryDays} {lodgeMedia} planCta refined stayHeadingLevel={3} on:plan={() => openPlanner('day-by-day')} />
             </div>
           {:else}
             <div class="mt-6 rounded-[12px] border border-ink/10 bg-canvas p-5 text-[14px] leading-6 text-ink/70">{$t('ui.the_daybyday_route_for_this')}</div>

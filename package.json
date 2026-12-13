@@ -12,7 +12,7 @@
     "seo:audit": "node scripts/seo-audit.mjs",
     "test:access": "../backend/node_modules/.bin/tsx --test src/lib/admin-access.test.ts",
     "test:rates": "../backend/node_modules/.bin/tsx --test src/lib/lodge-rates.test.ts",
-    "test:seo": "../backend/node_modules/.bin/tsx --test src/lib/seo.test.ts src/lib/seoPreview.test.ts src/lib/seoScore.test.ts src/lib/seoSite.test.ts src/lib/server/sitemap.test.ts src/lib/server/ssrApi.test.ts"
+    "test:seo": "../backend/node_modules/.bin/tsx --test src/lib/seo.test.ts src/lib/seoPreview.test.ts src/lib/seoScore.test.ts src/lib/seoSite.test.ts src/lib/seoContent.test.ts src/lib/server/sitemap.test.ts src/lib/server/ssrApi.test.ts"
   },
   "dependencies": {
     "@lottiefiles/dotlottie-web": "^0.74.0",

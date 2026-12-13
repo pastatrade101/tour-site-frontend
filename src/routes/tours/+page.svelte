@@ -477,6 +477,9 @@
       </div>
 
       <div class="mt-5" data-results-top>
+        <!-- Visually hidden: gives the cards' h3 titles (and the empty
+             state's h3) a parent h2 under the page h1. -->
+        <h2 class="sr-only">{$t('ui.available_tours')}</h2>
         {#if loading}
           <ContentShimmer cards={6} compact label={$t('ui.loading_tours')} />
         {:else if error && allTours.length === 0}
