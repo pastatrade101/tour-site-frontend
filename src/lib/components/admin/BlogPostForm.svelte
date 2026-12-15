@@ -91,7 +91,10 @@
   $: if (!loading && form.category_id !== topicsFor) void loadTopics(form.category_id);
 
   // Where this article is read once published: under its category.
-  $: liveHref = form.slug ? (categorySlugs[form.category_id] ? `/blog/${categorySlugs[form.category_id]}/${form.slug}` : `/blog/${form.slug}`) : '';
+  $: liveHref = form.slug ? `/blog/${form.slug}` : '';
+  // /blog/{slug} is also where a topic (category) page lives, and the topic
+  // page wins, so an article must not take a topic's slug.
+  $: slugIsTopic = Boolean(form.slug.trim()) && Object.values(categorySlugs).includes(form.slug.trim());
   $: relatedChoices = publishedPosts.filter((post) => post.id !== postId);
   const toggleRelated = (id: string) => {
     form.related_post_ids = form.related_post_ids.includes(id)
@@ -196,6 +199,7 @@
   const save = async () => {
     if (!form.title.trim()) { showToast('Title is required.', 'error'); return; }
     if (!form.slug.trim()) { showToast('Slug is required.', 'error'); return; }
+    if (slugIsTopic && form.status === 'published') { showToast(`/blog/${form.slug.trim()} is already a topic page. Change the slug before publishing.`, 'error'); return; }
 
     saving = true;
 
@@ -290,7 +294,11 @@
               required
               on:input={() => (slugManuallyEdited = true)}
             />
-            <span class="text-xs text-ink/45">Auto-generated from title. Edit to customize.</span>
+            {#if slugIsTopic}
+              <span class="text-xs text-red-700" role="alert">/blog/{form.slug.trim()} is already a topic page, so this article could not be opened there. Choose another slug.</span>
+            {:else}
+              <span class="text-xs text-ink/45">Auto-generated from title. Edit to customize. Address: /blog/{form.slug || 'your-slug'}</span>
+            {/if}
           </label>
 
           <AdminTextArea label="Excerpt" name="excerpt" bind:value={form.excerpt} rows={3} placeholder="Short summary shown on blog listing pages and in search results (150–200 chars recommended)." />

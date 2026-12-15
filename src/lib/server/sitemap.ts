@@ -60,9 +60,7 @@ export const buildSitemapEntries = (catalog: SitemapCatalog, origin: string): Si
     for (const row of catalog.collections[table] ?? []) {
       const slug = slugSegment(row.slug);
       if (!slug || (table === 'safari_packages' && reservedRootSlugs.has(row.slug))) continue;
-      const category = table === 'blog_posts' && row.category ? slugSegment(row.category) : null;
-      const prefixes = category ? [`/blog/${category}`] : basePrefixes;
-      for (const prefix of prefixes) {
+      for (const prefix of basePrefixes) {
         const path = `${prefix}/${slug}`;
         candidates.set(path, defaultPageLocales(path) ?? row.locales);
       }

@@ -97,8 +97,8 @@ test('news sitemap: the last two days, nothing hidden, nothing from the future',
   const now = Date.parse('2026-12-11T12:00:00Z');
   const post = (slug: string, published_at: string | null, extra = {}) => ({ slug, title: slug, published_at, status: 'published', category: 'tips', ...extra });
   const entries = newsEntries([post('new', '2026-12-11T08:00:00Z'), post('old', '2026-12-08T08:00:00Z'), post('future', '2026-12-12T08:00:00Z'), post('none', null), post('draft', '2026-12-11T08:00:00Z', { status: 'draft' }), post('hidden', '2026-12-11T08:00:00Z')],
-    [{ path: '/blog/tips/hidden', robots: 'noindex' } as never], 'https://s.com', now);
-  assert.deepEqual(entries.map((entry) => entry.loc), ['https://s.com/blog/tips/new']);
+    [{ path: '/blog/hidden', robots: 'noindex' } as never], 'https://s.com', now);
+  assert.deepEqual(entries.map((entry) => entry.loc), ['https://s.com/blog/new']);
   assert.match(renderNewsSitemap(entries, 'Gold & Finch'), /<news:name>Gold &amp; Finch<\/news:name><news:language>en<\/news:language>/);
 });
 

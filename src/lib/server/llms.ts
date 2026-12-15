@@ -73,7 +73,7 @@ export const buildLlmsTxt = (input: LlmsInput): string => {
   const tours = input.tours.filter((t) => t.title && listed(`/tours/${t.slug}`));
   const destinations = input.destinations.filter((d) => d.name && listed(`/destinations/${d.slug}`));
   const categories = input.categories.filter((c) => c.name && listed(`/safari-styles/${c.slug}`));
-  const posts = input.posts.filter((p) => p.title && p.category && listed(`/blog/${p.category}/${p.slug}`));
+  const posts = input.posts.filter((p) => p.title && listed(`/blog/${p.slug}`));
   const comparisons = input.comparisons.filter((c) => c.title && listed(`/compare/${c.slug}`));
   const styles = input.travelStyles.filter((t) => t.name && listed(`/travel-styles/${t.slug}`));
   const lodges = input.lodges.filter((l) => l.name && listed(`/accommodation/${l.slug}`));
@@ -124,7 +124,7 @@ export const buildLlmsTxt = (input: LlmsInput): string => {
   }
   if (posts.length || comparisons.length) {
     out.push('## Planning guides', '');
-    for (const p of posts) out.push(link(p.title!, `/blog/${p.category}/${p.slug}`, plain(p.excerpt || p.meta_description)));
+    for (const p of posts) out.push(link(p.title!, `/blog/${p.slug}`, plain(p.excerpt || p.meta_description)));
     for (const c of comparisons) out.push(link(c.title!, `/compare/${c.slug}`, plain(c.meta_description)));
     out.push('');
   }

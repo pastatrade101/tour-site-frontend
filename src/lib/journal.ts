@@ -8,9 +8,12 @@ import type { BlogCategory, BlogGuideBlock, BlogPost, BlogTopicGroup } from '$li
 
 export const JOURNAL_BASE = '/blog';
 
-/** An article lives under its category: /blog/{category}/{slug}. Uncategorised ones stay at /blog/{slug}. */
-export const postHref = (post: Pick<BlogPost, 'slug' | 'blog_categories'>): string =>
-  post.blog_categories?.slug ? `${JOURNAL_BASE}/${post.blog_categories.slug}/${post.slug}` : `${JOURNAL_BASE}/${post.slug}`;
+/**
+ * An article's address is /blog/{slug}, whatever its category (article slugs
+ * are unique). The category still shows in the breadcrumb and has its own page
+ * at /blog/{category}; the older /blog/{category}/{slug} addresses redirect here.
+ */
+export const postHref = (post: Pick<BlogPost, 'slug'>): string => `${JOURNAL_BASE}/${post.slug}`;
 
 export const categoryHref = (category: Pick<BlogCategory, 'slug'>): string => `${JOURNAL_BASE}/${category.slug}`;
 

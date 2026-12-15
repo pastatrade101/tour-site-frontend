@@ -5,10 +5,9 @@ import { postHref } from '$lib/journal';
 import { loadJournalArticle, loadJournalCategory } from '$lib/journalLoad';
 
 /**
- * /blog/{slug} is a category page (/blog/safaris). Articles live under their
- * category now; one reached at its old address is sent there permanently, so
- * existing links and search results keep working. An article without a
- * category is still read here.
+ * /blog/{slug} is either a category page (/blog/safaris) or an article
+ * (/blog/tanzania-safari-costs). Categories are checked first, so an article
+ * must not share a category's slug (the article editor warns about it).
  */
 export const load: PageLoad = async ({ fetch, params, url }) => {
   const locale = localeFromPath(url.pathname) as KnownLocale;

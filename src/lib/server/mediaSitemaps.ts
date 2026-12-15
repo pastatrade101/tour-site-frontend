@@ -51,7 +51,7 @@ export const newsEntries = (posts: NewsPost[], overrides: SeoOverride[], origin:
   const hidden = new Set(overrides.filter((row) => disallowsIndexing(row.robots)).map((row) => row.path));
   return posts
     .filter((post) => post.status === undefined || post.status === 'published')
-    .map((post) => ({ path: localizeHref(`/blog/${post.category ? `${post.category}/` : ''}${post.slug}`, DEFAULT_LOCALE), title: post.title, at: Date.parse(post.published_at ?? '') }))
+    .map((post) => ({ path: localizeHref(`/blog/${post.slug}`, DEFAULT_LOCALE), title: post.title, at: Date.parse(post.published_at ?? '') }))
     .filter((post) => Number.isFinite(post.at) && post.at <= now && now - post.at <= 2 * 86_400_000 && !hidden.has(post.path))
     .sort((a, b) => b.at - a.at)
     .slice(0, 1000)

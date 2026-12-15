@@ -35,10 +35,7 @@ type TypeSpec = {
 const str = (row: Row, key: string): string => (typeof row[key] === 'string' ? (row[key] as string) : '');
 const first = (row: Row, ...keys: string[]): string => keys.map((key) => str(row, key)).find((value) => value.trim()) ?? '';
 const brandTitle = (row: Row, name: string, ...keys: string[]) => titleWithBrand(first(row, ...keys), str(row, name).trim());
-const journalPath = (row: Row): string => {
-  const category = (row.blog_categories as { slug?: string } | null | undefined)?.slug;
-  return category ? `/blog/${category}/${str(row, 'slug')}` : `/blog/${str(row, 'slug')}`;
-};
+const journalPath = (row: Row): string => `/blog/${str(row, 'slug')}`;
 // List pages open a record by its slug, as the lodges page already did.
 const listEdit = (page: string) => (row: Row) => `/admin/${page}?edit=${encodeURIComponent(str(row, 'slug'))}`;
 

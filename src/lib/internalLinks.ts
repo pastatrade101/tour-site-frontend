@@ -84,7 +84,6 @@ export const loadInternalLinks = async (): Promise<LinkGroup[]> => {
     { label: 'Accommodation', options: toOptions(settled<Row>(lodges), '/accommodation/', 'name') },
     // Safari packages are served from the root: /6-day-classic-safari.
     { label: 'Safari packages', options: toOptions(settled<Row>(packages), '/', 'name') },
-    // Journal articles live under their category: /blog/safaris/how-much-…
     {
       label: 'Travel Journal topics',
       // A category page with nothing published is a "coming soon" page.

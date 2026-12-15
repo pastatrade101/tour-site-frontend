@@ -87,13 +87,13 @@ test('shares URL and indexing policy with page metadata and robots', () => {
   for (const path of ['/compare', '/compare/serengeti-vs-masai-mara', '/compare/tours-vs-packages']) assert.ok(!isPrivateOrUtilityPath(path));
 });
 
-test('lists journal articles under their category and categories that have articles', () => {
+test('lists journal articles at /blog/{slug} and categories that have articles', () => {
   const catalog = fixture();
   catalog.collections.blog_posts = [{ slug: 'safari-cost', locales: ['en'], category: 'safaris' }];
   catalog.collections.blog_categories = [{ slug: 'safaris', locales: ['en', 'de'] }];
   const urls = new Set(buildSitemapEntries(catalog, origin).map((entry) => entry.loc));
-  assert.ok(urls.has(`${origin}/blog/safaris/safari-cost`));
-  assert.ok(!urls.has(`${origin}/blog/safari-cost`));
+  assert.ok(urls.has(`${origin}/blog/safari-cost`));
+  assert.ok(!urls.has(`${origin}/blog/safaris/safari-cost`));
   assert.ok(urls.has(`${origin}/blog/safaris`));
   assert.ok(urls.has(`${origin}/de/blog/safaris`));
 });

@@ -4,7 +4,10 @@ import { localeFromPath, localizeHref, type KnownLocale } from '$lib/i18n';
 import { postHref } from '$lib/journal';
 import { loadJournalArticle } from '$lib/journalLoad';
 
-/** /blog/{category}/{slug}. An article moved to another category is sent to its current address. */
+/**
+ * /blog/{category}/{slug} is the older article address. It is sent
+ * permanently to /blog/{slug}, so existing links and search results keep working.
+ */
 export const load: PageLoad = async ({ fetch, params, url }) => {
   const locale = localeFromPath(url.pathname) as KnownLocale;
   const article = await loadJournalArticle(params.slug, locale, fetch);

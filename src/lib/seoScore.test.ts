@@ -94,7 +94,7 @@ describe('reading CMS records', () => {
       id: '2', slug: 'costs', title: 'Costs', blog_categories: { slug: 'safaris' },
       guide: { intro: '<p>Intro</p>', sections: [{ _id: 's1', title: 'Park fees', blocks: [{ _id: 'b1', type: 'image', image_url: 'p.jpg', alt: 'Gate' }, { _id: 'b2', type: 'related_links', items: [{ label: 'Tours', href: '/tours' }] }] }] }
     });
-    assert.equal(page.path, '/blog/safaris/costs');
+    assert.equal(page.path, '/blog/costs');
     assert.match(page.html, /<h2>Park fees<\/h2>/);
     assert.match(page.html, /<a href="\/tours">Tours<\/a>/);
     assert.deepEqual(page.photos, [{ url: 'p.jpg', alt: 'Gate' }]);
