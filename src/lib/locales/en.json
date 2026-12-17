@@ -1865,5 +1865,10 @@
   "compare.derived_more": " Also on these safaris: {list}.",
   "pg_safari_packages.meta_title": "Safari Packages",
   "pg_safari_styles.meta_title": "Safari Styles",
-  "pg_contact.meta_title": "Contact a Safari Specialist"
+  "pg_contact.meta_title": "Contact a Safari Specialist",
+  "pg_about.partners_eyebrow": "Our travel partners",
+  "pg_about.partners_title": "Who We Work With",
+  "pg_about.partners_intro": "Working with trusted travel partners to help bring your Tanzania journey together.",
+  "pg_about.partner_read_more": "Read more",
+  "pg_about.partner_visit": "Visit {site}"
 }

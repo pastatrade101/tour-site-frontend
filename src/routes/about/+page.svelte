@@ -14,6 +14,8 @@
   import FAQAccordion from '$lib/components/public/FAQAccordion.svelte';
   import HomeAdvisorNote from '$lib/components/public/home/HomeAdvisorNote.svelte';
   import { advisorNoteEnabled, advisorNoteProps, type AdvisorNoteSection } from '$lib/advisorNote';
+  import AboutPartners from '$lib/components/public/about/AboutPartners.svelte';
+  import { onAboutPage, partnersOf } from '$lib/partners';
   import type { Specialist } from '$lib/types';
   import type { PageData } from './$types';
 
@@ -68,8 +70,9 @@
   const initials = (name: string) => name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   const specialistPhoto = (specialist: Specialist) => specialist.photo_url || specialist.photo || '';
 
-  // Only list genuine affiliations/certifications your company actually holds.
-  const PARTNERS = ['TATO', 'Tanzania National Parks', 'TripAdvisor', 'Safe Travels', 'Travelife', 'IUCN'];
+  // The homepage partner logos the admin ticked "About page" (CMS › Homepage › Partners).
+  // A switched-off partners section sends no logos, so this list empties with it.
+  $: aboutPartners = partnersOf((homeByKey.partners as { extra_data?: unknown } | undefined)?.extra_data).filter(onAboutPage);
 
   // Shown only when the CMS has no FAQs — so it is translated like the rest.
   $: DEFAULT_FAQS = [
@@ -296,22 +299,14 @@
   </div>
 {/if}
 
-<!-- ── Partners + guest reviews ─────────────────────────────────────────── -->
-<section class="bg-surface py-16 md:py-20" use:sectionReveal>
-  <div class="container-shell grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-    <div>
-      <p class="text-sm font-bold uppercase tracking-[0.16em] text-goldfinch-gold">{$t('ui.our_partners')}</p>
-      <h2 class="mt-3 font-serif text-2xl font-semibold text-heading md:text-3xl">{$t('ui.proudly_working_with')}</h2>
-      <div class="mt-6 flex flex-wrap gap-2.5">
-        {#each PARTNERS as p}
-          <span class="inline-flex items-center gap-2 rounded-[8px] border border-ink/12 bg-surface px-4 py-2.5 text-sm font-bold text-ink/70 shadow-sm">
-            <BadgeCheck size={15} class="text-forest" /> {p}
-          </span>
-        {/each}
-      </div>
-    </div>
+<!-- ── Who we work with: partners ticked for the About page in the CMS ─── -->
+<AboutPartners partners={aboutPartners} />
 
-    {#if activeT}
+<!-- ── Guest reviews ────────────────────────────────────────────────────── -->
+{#if activeT}
+<section class="bg-surface py-16 md:py-20" use:sectionReveal>
+  <div class="container-shell">
+    <div class="mx-auto max-w-3xl">
       <div class="rounded-[16px] border border-goldfinch-gold/20 bg-surface p-7 shadow-[0_18px_50px_rgb(var(--c-deep-green)/0.08)] md:p-9">
         <p class="text-sm font-bold uppercase tracking-[0.16em] text-goldfinch-gold">{$t('ui.what_our_guests_say')}</p>
         <Quote size={30} class="mt-4 text-goldfinch-gold/40" />
@@ -348,9 +343,10 @@
           {/if}
         </div>
       </div>
-    {/if}
+    </div>
   </div>
 </section>
+{/if}
 
 <!-- ── FAQ ──────────────────────────────────────────────────────────────── -->
 <section class="bg-surface py-16 md:py-20" use:sectionReveal>

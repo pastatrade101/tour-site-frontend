@@ -1986,5 +1986,10 @@
   "compare.derived_more": " Ebenfalls auf diesen Safaris: {list}.",
   "pg_safari_packages.meta_title": "Safari-Pakete",
   "pg_safari_styles.meta_title": "Safari-Arten",
-  "pg_contact.meta_title": "Kontakt zu einem Safari-Spezialisten"
+  "pg_contact.meta_title": "Kontakt zu einem Safari-Spezialisten",
+  "pg_about.partners_eyebrow": "Unsere Reisepartner",
+  "pg_about.partners_title": "Mit wem wir arbeiten",
+  "pg_about.partners_intro": "Wir arbeiten mit vertrauenswürdigen Reisepartnern zusammen, damit Ihre Tansania-Reise rundum gelingt.",
+  "pg_about.partner_read_more": "Mehr lesen",
+  "pg_about.partner_visit": "{site} besuchen"
 }

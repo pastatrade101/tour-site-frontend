@@ -1986,5 +1986,10 @@
   "compare.derived_more": " Également sur ces safaris : {list}.",
   "pg_safari_packages.meta_title": "Forfaits safari",
   "pg_safari_styles.meta_title": "Types de safari",
-  "pg_contact.meta_title": "Contactez un spécialiste du safari"
+  "pg_contact.meta_title": "Contactez un spécialiste du safari",
+  "pg_about.partners_eyebrow": "Nos partenaires de voyage",
+  "pg_about.partners_title": "Avec qui nous travaillons",
+  "pg_about.partners_intro": "Nous travaillons avec des partenaires de confiance pour construire votre voyage en Tanzanie.",
+  "pg_about.partner_read_more": "En savoir plus",
+  "pg_about.partner_visit": "Visiter {site}"
 }

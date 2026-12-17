@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onHomepage, partnersOf } from '$lib/partners';
   import WhatsAppIcon from '$lib/components/public/WhatsAppIcon.svelte';
   import { t, tp } from '$lib/i18n/ui';
   import enStrings from '$lib/locales/en.json';
@@ -252,12 +253,11 @@
    * The accreditation logos under the reviews. They live on the `partners`
    * homepage section, which is where the admin's logo editor already writes
    * them — the strip simply had no caller until now. No logos, no strip.
+   * A logo the admin unticked "Homepage strip" shows on the About page only.
    */
-  $: partnerLogos = arr<{ image_url?: string; name?: string; url?: string }>(
-    (sections.partners?.extra_data as Record<string, unknown> | undefined)?.logos
-  )
-    .filter((logo) => String(logo?.image_url ?? '').trim())
-    .map((logo) => ({ image_url: String(logo.image_url), name: logo.name, url: logo.url }));
+  $: partnerLogos = partnersOf(sections.partners?.extra_data)
+    .filter(onHomepage)
+    .map((logo) => ({ image_url: logo.image_url, name: logo.name, url: logo.url }));
 
   // "Plan your dream" band bullets — CMS-overridable via extra_data.points,
   // falling back to the current text.

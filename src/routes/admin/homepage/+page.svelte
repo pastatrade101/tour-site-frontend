@@ -348,7 +348,7 @@
       key: 'partners',
       label: 'Partner logos',
       surface: 'public',
-      description: 'Accreditation and partner logos, shown under the reviews on the homepage. Use the logo rows editor to manage logos; with none added the strip does not appear.',
+      description: 'Partner and accreditation logos: a strip under the reviews on the homepage, and, for logos ticked "About page", the clickable "Who we work with" cards on the About page. With none added, neither appears.',
       fields: ['title', 'extra: logos'],
       preset: {
         title: 'Trusted by leading travel partners',
@@ -447,9 +447,13 @@
   const publicSectionItems = sectionRegistry.filter((item) => item.surface === 'public');
   const sectionLookup = new Map(sectionRegistry.map((item) => [item.key, item]));
   /** These keys used to be offered here but have no matching section in / now. */
+  // `partners` is not on this list: it feeds the homepage logo strip and the
+  // About page "Who we work with". It was listed here (2026-09-15) and the strip
+  // was wired back in two days later, so every saved partner was deleted the
+  // next time this page opened.
   const REDUNDANT_HOME_KEYS = new Set([
     'intro', 'planning_process', 'top_destinations', 'cost_ranges', 'testimonials',
-    'partners', 'final_cta', 'why_choose_us', 'faq_preview', 'ai_advisor_cta'
+    'final_cta', 'why_choose_us', 'faq_preview', 'ai_advisor_cta'
   ]);
   /** Not homepage content: it is read by the admin login page and must survive. */
   const NON_HOME_KEYS = new Set(['login_slider']);
@@ -540,7 +544,27 @@
   });
 
   // ── repeaters stored inside extra_data (partner logos + login slides) ──────
-  type LogoRow = { image_url: string; name: string; url: string };
+  /** A partner logo. The About fields are optional; the two ticks decide where it shows. */
+  type LogoRow = {
+    image_url: string;
+    name: string;
+    url: string;
+    show_home: boolean;
+    show_about: boolean;
+    type: string;
+    details: string;
+    person_name: string;
+    person_role: string;
+    person_photo: string;
+    person_bio: string;
+  };
+  const LOGO_TEXT = ['type', 'details', 'person_name', 'person_role', 'person_photo', 'person_bio'] as const;
+  /** The card labels from the About page design; the admin may type another. */
+  const PARTNER_TYPES = ['Travel partner', 'Sister company', 'Membership', 'Affiliation', 'Booking platform', 'Regulatory authority'];
+  const emptyLogo = (): LogoRow => ({
+    name: '', image_url: '', url: '', show_home: true, show_about: false,
+    type: '', details: '', person_name: '', person_role: '', person_photo: '', person_bio: ''
+  });
   type SlideRow = { image_url: string; title: string; subtitle: string };
   type WhyFeatureRow = { icon_url: string; text: string; title: string };
   type AdvisorColumnRow = { icon_url: string; items: string[]; title: string };
@@ -854,7 +878,7 @@
   };
 
   const addLogo = () => {
-    logos = [...logos, { name: '', image_url: '', url: '' }];
+    logos = [...logos, emptyLogo()];
   };
   const removeLogo = (index: number) => {
     logos = logos.filter((_, i) => i !== index);
@@ -869,9 +893,14 @@
   const extraToLogos = (ed: Record<string, unknown>): LogoRow[] =>
     Array.isArray(ed.logos)
       ? (ed.logos as Array<Record<string, unknown>>).map((l) => ({
+          ...emptyLogo(),
           name: String(l?.name ?? ''),
           image_url: String(l?.image_url ?? ''),
-          url: String(l?.url ?? '')
+          url: String(l?.url ?? ''),
+          // Logos saved before the ticks existed were homepage-only.
+          show_home: l?.show_home !== false,
+          show_about: l?.show_about === true,
+          ...Object.fromEntries(LOGO_TEXT.map((key) => [key, String(l?.[key] ?? '')]))
         }))
       : [];
   const logosToExtra = () =>
@@ -880,7 +909,10 @@
       .map((l) => ({
         name: l.name.trim() || undefined,
         image_url: l.image_url.trim(),
-        ...(l.url.trim() ? { url: l.url.trim() } : {})
+        ...(l.url.trim() ? { url: l.url.trim() } : {}),
+        ...(l.show_home ? {} : { show_home: false }),
+        ...(l.show_about ? { show_about: true } : {}),
+        ...Object.fromEntries(LOGO_TEXT.map((key) => [key, l[key].trim()]).filter(([, value]) => value))
       }));
 
   const addSlide = () => {
@@ -1213,6 +1245,14 @@
     const sectionKey = form.section_key.trim();
     if (!/^[a-z0-9_]{2,}$/.test(sectionKey)) {
       validationError = 'Section key is required (lowercase letters, numbers and underscores only).';
+      showToast(validationError, 'error');
+      return;
+    }
+
+    // A partner row with words but no logo would be dropped on save, details and all.
+    const logoless = logos.findIndex((l) => !l.image_url.trim() && [l.name, l.url, ...LOGO_TEXT.map((key) => l[key])].some((v) => v.trim()));
+    if (sectionKey === 'partners' && logoless >= 0) {
+      validationError = `Partner ${logoless + 1}${logos[logoless].name.trim() ? ` (${logos[logoless].name.trim()})` : ''} needs a logo image before it can be saved.`;
       showToast(validationError, 'error');
       return;
     }
@@ -2021,12 +2061,16 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-forest/70">Partner logos</p>
-                <p class="mt-1 text-xs text-ink/50">Shown as an auto-scrolling homepage strip. Use transparent SVG or PNG logos and keep names accurate for accessibility.</p>
+                <p class="mt-1 text-xs text-ink/50">Shown as an auto-scrolling homepage strip, and, when ticked, as a partner card on the About page that opens its details. Use transparent SVG or PNG logos and keep names accurate for accessibility. Switching this section off hides partners on both pages.</p>
               </div>
               <button type="button" class="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-ink/10 bg-surface px-3 text-xs font-semibold text-ink shadow-sm transition hover:border-goldfinch-gold/35 hover:bg-sand/70" on:click={addLogo}>
                 <Plus size={14} />Add logo
               </button>
             </div>
+
+            <datalist id="partner-types">
+              {#each PARTNER_TYPES as option (option)}<option value={option}></option>{/each}
+            </datalist>
 
             {#if logos.length === 0}
               <p class="rounded-[8px] border border-dashed border-ink/15 bg-surface/60 py-5 text-center text-xs text-ink/45">No logos yet. Add partners here, then save the section.</p>
@@ -2034,7 +2078,7 @@
               <div class="rounded-[8px] border border-ink/10 bg-surface p-3">
                 <p class="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-ink/45">Homepage preview</p>
                 <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-6">
-                  {#each logos.filter((logo) => logo.image_url.trim()).slice(0, 6) as logo, i (`preview-${logo.image_url}-${i}`)}
+                  {#each logos.filter((logo) => logo.image_url.trim() && logo.show_home).slice(0, 6) as logo, i (`preview-${logo.image_url}-${i}`)}
                     <div class="grid h-14 place-items-center rounded-[6px] bg-canvas px-3 ring-1 ring-ink/[0.06]">
                       <img class="max-h-8 max-w-full object-contain grayscale" src={cdnUrl(logo.image_url)} alt={logo.name || 'Partner logo'} />
                     </div>
@@ -2044,14 +2088,40 @@
             {/if}
 
             {#each logos as logo, i (i)}
-              <div class="grid gap-3 rounded-[8px] border border-ink/10 bg-surface p-3 shadow-sm sm:grid-cols-[150px_1fr_auto] sm:items-start">
+              <div class="grid gap-3 rounded-[8px] border border-ink/10 bg-surface p-3 shadow-sm sm:grid-cols-[150px_minmax(0,1fr)_auto] sm:items-start">
                 <!-- object-contain: a partner logo must not be cropped to fill a box. -->
                 <MediaPicker label="Logo" uploadFolder="homepage/partners" aspect="aspect-[4/3]" fit="object-contain" bind:value={logo.image_url} />
-                <div class="grid gap-2">
+                <div class="grid min-w-0 gap-2">
                   <div class="grid gap-2 sm:grid-cols-[1fr_1fr]">
-                    <input class="h-9 rounded-[8px] border border-ink/10 bg-surface px-3 text-sm outline-none transition focus:border-forest focus:ring-2 focus:ring-forest/15" placeholder="Partner name" bind:value={logo.name} />
-                    <input class="h-9 rounded-[8px] border border-ink/10 bg-surface px-3 text-sm outline-none transition focus:border-forest focus:ring-2 focus:ring-forest/15" placeholder="Link URL (optional)" bind:value={logo.url} />
+                    <input class="h-9 w-full min-w-0 rounded-[8px] border border-ink/10 bg-surface px-3 text-sm outline-none transition focus:border-forest focus:ring-2 focus:ring-forest/15" placeholder="Partner name" bind:value={logo.name} />
+                    <input class="h-9 w-full min-w-0 rounded-[8px] border border-ink/10 bg-surface px-3 text-sm outline-none transition focus:border-forest focus:ring-2 focus:ring-forest/15" placeholder="Website, e.g. https://example.com (optional)" bind:value={logo.url} />
                   </div>
+                  <div class="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-sm text-ink/75">
+                    <label class="inline-flex items-center gap-2"><input type="checkbox" class="h-4 w-4 accent-forest" bind:checked={logo.show_home} />Homepage strip</label>
+                    <label class="inline-flex items-center gap-2"><input type="checkbox" class="h-4 w-4 accent-forest" bind:checked={logo.show_about} />About page ("Who we work with")</label>
+                  </div>
+                  {#if logo.show_about}
+                    <div class="mt-1 grid min-w-0 gap-3 rounded-[8px] border border-ink/10 bg-sand/20 p-3">
+                      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-forest/70">About page details</p>
+                      <label class="grid gap-1 text-xs font-semibold text-ink/60">Card label
+                        <input class="h-9 w-full min-w-0 rounded-[8px] border border-ink/10 bg-surface px-3 text-sm outline-none transition focus:border-forest focus:ring-2 focus:ring-forest/15 font-normal text-ink" list="partner-types" placeholder="e.g. Travel partner" maxlength="60" bind:value={logo.type} />
+                      </label>
+                      <label class="grid gap-1 text-xs font-semibold text-ink/60">About this partner <span class="font-normal text-ink/45">Shown when a visitor clicks the card. Leave a blank line between paragraphs.</span>
+                        <textarea class="w-full min-w-0 rounded-[8px] border border-ink/10 bg-surface px-3 py-2 text-sm leading-6 outline-none transition focus:border-forest focus:ring-2 focus:ring-forest/15 font-normal text-ink" rows="6" maxlength="4000" bind:value={logo.details}></textarea>
+                      </label>
+                      <div class="grid min-w-0 gap-3 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-start">
+                        <MediaPicker label="Person photo" uploadFolder="homepage/partners" aspect="aspect-[4/5]" bind:value={logo.person_photo} />
+                        <div class="grid min-w-0 gap-2">
+                          <p class="text-xs font-semibold text-ink/60">Key person (optional) <span class="font-normal text-ink/45">e.g. the founder</span></p>
+                          <div class="grid gap-2 sm:grid-cols-[1fr_1fr]">
+                            <input class="h-9 w-full min-w-0 rounded-[8px] border border-ink/10 bg-surface px-3 text-sm outline-none transition focus:border-forest focus:ring-2 focus:ring-forest/15" placeholder="Name" maxlength="120" bind:value={logo.person_name} />
+                            <input class="h-9 w-full min-w-0 rounded-[8px] border border-ink/10 bg-surface px-3 text-sm outline-none transition focus:border-forest focus:ring-2 focus:ring-forest/15" placeholder="Role, e.g. Founder" maxlength="120" bind:value={logo.person_role} />
+                          </div>
+                          <textarea class="w-full min-w-0 rounded-[8px] border border-ink/10 bg-surface px-3 py-2 text-sm leading-6 outline-none transition focus:border-forest focus:ring-2 focus:ring-forest/15" rows="4" maxlength="2000" placeholder="About this person" bind:value={logo.person_bio}></textarea>
+                        </div>
+                      </div>
+                    </div>
+                  {/if}
                 </div>
                 <div class="flex items-center justify-end gap-1 sm:flex-col">
                   {#if logo.url}

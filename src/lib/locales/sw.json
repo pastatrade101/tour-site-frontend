@@ -1986,5 +1986,10 @@
   "compare.derived_more": " Pia kwenye safari hizi: {list}.",
   "pg_safari_packages.meta_title": "Pakeji za Safari",
   "pg_safari_styles.meta_title": "Aina za Safari",
-  "pg_contact.meta_title": "Wasiliana na Mtaalamu wa Safari"
+  "pg_contact.meta_title": "Wasiliana na Mtaalamu wa Safari",
+  "pg_about.partners_eyebrow": "Washirika wetu wa safari",
+  "pg_about.partners_title": "Tunaofanya Kazi Nao",
+  "pg_about.partners_intro": "Tunashirikiana na washirika wa safari tunaowaamini ili kukamilisha safari yako ya Tanzania.",
+  "pg_about.partner_read_more": "Soma zaidi",
+  "pg_about.partner_visit": "Tembelea {site}"
 }
