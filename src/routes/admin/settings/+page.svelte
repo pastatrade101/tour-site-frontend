@@ -23,7 +23,8 @@
     RotateCcw,
     Trash2,
     Plug,
-    MessageCircle
+    MessageCircle,
+    ArrowUp
   } from '@lucide/svelte';
   import { api } from '$lib/api/client';
   import { legalSettingKey, type LegalDefaults, type LegalDocKey, type LegalPart } from '$lib/legal';
@@ -118,6 +119,10 @@
       { key: 'whatsapp_button_text', label: 'Button text', type: 'text', public: true, default: 'Chat on WhatsApp' },
       { key: 'whatsapp_default_message', label: 'Default message', type: 'textarea', public: true },
       { key: 'whatsapp_display_pages', label: 'Display pages', type: 'json', public: true, helper: 'JSON array of page keys, e.g. ["home","tours","contact"].' }
+    ] },
+    { key: 'buttons', label: 'Floating buttons', icon: ArrowUp, note: 'The round buttons in the bottom-right corner of every public page. Untick one and save to hide it for all visitors.', fields: [
+      { key: 'show_whatsapp_button', label: 'Show the WhatsApp button', type: 'boolean', public: true, default: true, helper: 'It also needs a WhatsApp number (Contact).' },
+      { key: 'show_back_to_top', label: 'Show the back-to-top arrow', type: 'boolean', public: true, default: true, helper: 'It appears once a visitor scrolls down a page.' }
     ] },
     { key: 'ai', label: 'AI Advisor', icon: Bot, note: 'The Anthropic API key is managed securely in backend environment variables — never here.', fields: [
       { key: 'ai_enabled', label: 'AI advisor enabled', type: 'boolean', public: true, default: true },

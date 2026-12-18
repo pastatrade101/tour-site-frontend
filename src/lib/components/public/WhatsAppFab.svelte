@@ -3,7 +3,8 @@
    * The floating WhatsApp button, bottom right on every public page.
    *
    * Number, message and label come from Settings (the same ones the footer
-   * uses); with no WhatsApp number set the button is not drawn. Clicks are
+   * uses); with no WhatsApp number set, or "Show the WhatsApp button" unticked
+   * (Settings → Floating buttons), the button is not drawn. Clicks are
    * counted by the site-wide WhatsApp listener (analytics.ts) as a lead, with
    * location "floating_button" — this component must not track them itself.
    *
@@ -14,12 +15,13 @@
   import { page } from '$app/stores';
   import { t } from '$lib/i18n/ui';
   import { brand, brandKeys } from '$lib/brand';
-  import { publicSettings, settingText, settingOrTranslated } from '$lib/settings';
+  import { publicSettings, settingBool, settingText, settingOrTranslated } from '$lib/settings';
 
   $: s = $publicSettings;
   $: digits = settingText(s, 'whatsapp_number').replace(/[^0-9]/g, '');
   $: message = settingText(s, 'whatsapp_default_message') || `Hello ${brand.name}, I would like help planning an East Africa trip.`;
-  $: href = digits ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : '';
+  $: shown = settingBool(s, 'show_whatsapp_button', true);
+  $: href = digits && shown ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : '';
   $: label = settingOrTranslated(s, 'whatsapp_button_text', brandKeys.whatsappCta, $t);
   $: isTourDetail = /^(\/[a-z]{2})?\/tours\/[^/]+\/?$/.test($page.url.pathname);
 </script>
