@@ -11,6 +11,7 @@
   import JsonLd from '$lib/components/public/JsonLd.svelte';
   import BackToTop from '$lib/components/public/BackToTop.svelte';
   import WhatsAppFab from '$lib/components/public/WhatsAppFab.svelte';
+  import LiveChat from '$lib/components/public/LiveChat.svelte';
   import NavigationProgress from '$lib/components/public/NavigationProgress.svelte';
   import ShortlistFab from '$lib/components/public/ShortlistFab.svelte';
   import CompareDock from '$lib/components/public/compare/CompareDock.svelte';
@@ -377,5 +378,6 @@
   <CompareDock />
   <BackToTop />
   <WhatsAppFab />
+  <LiveChat />
   <ConsentDialog />
 {/if}

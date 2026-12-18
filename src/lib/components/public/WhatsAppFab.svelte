@@ -32,13 +32,14 @@
     aria-label={label}
     data-track-location="floating_button"
     class={`whatsapp-fab package-aware-fab group fixed right-4 z-50 flex items-center md:right-6 ${isTourDetail ? 'bottom-[5.75rem] lg:bottom-6' : 'bottom-5 md:bottom-6'}`}
-    style="margin-bottom: calc(env(safe-area-inset-bottom) + var(--package-dock-space, 0px) + var(--compare-dock-space, 0px));"
+    style="margin-bottom: calc(env(safe-area-inset-bottom) + var(--package-dock-space, 0px) + var(--compare-dock-space, 0px) + var(--chat-right-space, 0px)); margin-right: var(--chat-right-x, 0px);"
   >
     <!-- Desktop: the label slides out on hover or keyboard focus. -->
     <span
       class="pointer-events-none mr-3 hidden translate-x-2 whitespace-nowrap rounded-full bg-surface px-4 py-2 text-sm font-semibold text-heading opacity-0 shadow-[0_10px_30px_rgba(57,61,50,0.18)] transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 md:block"
       aria-hidden="true">{label}</span>
     <span
+      data-fab-face
       class="grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_12px_34px_rgba(18,140,74,0.38)] transition group-hover:scale-105 group-hover:bg-[#1ebe5b] group-focus-visible:ring-4 group-focus-visible:ring-[#25D366]/35"
     >
       <!-- The WhatsApp logo: phone in a speech bubble. -->

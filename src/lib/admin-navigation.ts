@@ -29,6 +29,7 @@ import {
   MapPin,
   MessageCircle,
   MessageCircleHeart,
+  MessagesSquare,
   Newspaper,
   Palette,
   Plane,
@@ -145,6 +146,7 @@ export const groups: NavGroup[] = [
       { href: '/admin/branding', permission: 'settings.view', label: 'Branding', icon: Palette },
       { href: '/admin/settings', permission: 'settings.view', label: 'Settings', icon: Settings },
       { href: '/admin/settings/integrations', permission: 'settings.view', label: 'Integrations', icon: Plug },
+      { href: '/admin/live-chat', permission: 'settings.view', label: 'Live chat', icon: MessagesSquare },
       { href: '/admin/audit-logs', permission: 'audit_logs.view', label: 'Audit Logs', icon: ScrollText }
     ]
   }
