@@ -130,6 +130,7 @@
 {/if}
 
 <aside
+  data-guide="menu"
   class={`fixed inset-y-0 left-0 z-50 flex h-screen flex-col overflow-hidden border-r border-white/10 bg-gradient-to-b from-deep-green via-forest to-deep-green text-white shadow-2xl transition-[transform,width] duration-300 ease-out dark:border-white/[0.06] dark:bg-none dark:bg-[#0b100e] lg:sticky lg:translate-x-0 ${
     collapsed ? 'lg:w-[78px]' : 'lg:w-[280px]'
   } ${mobileOpen ? 'translate-x-0' : '-translate-x-full'} w-[min(88vw,304px)]`}
@@ -148,7 +149,7 @@
   </div>
 
   <div class={`border-b border-white/10 px-3 py-3 ${collapsed ? 'lg:hidden' : ''}`}>
-    <label class="group/search relative block">
+    <label class="group/search relative block" data-guide="menu-search">
       <span class="sr-only">Search CMS menu</span>
       <Search class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-savanna/45 transition group-focus-within/search:text-goldfinch-gold" size={16} strokeWidth={2.4} />
       <input
@@ -178,7 +179,7 @@
         {@const single = singles.has(group.label)}
         {@const groupActive = groupHasActive(activeHref, group)}
         {@const open = searching || collapsed || single || (ready ? Boolean(expanded[group.label]) : groupActive)}
-        <section>
+        <section data-guide={`group-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}>
           {#if single}
             <!-- top-level single link: no category header -->
           {:else if collapsed}

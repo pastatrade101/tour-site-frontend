@@ -1,5 +1,6 @@
 <script lang="ts">
   import { cdnUrl } from '$lib/img';
+  import AdminGuideButton from './AdminGuideButton.svelte';
   import { twoFactorStatus } from '$lib/twoFactorStatus';
   import { onMount } from 'svelte';
   import { scale } from 'svelte/transition';
@@ -51,7 +52,7 @@
 <header class="sticky top-0 z-30 border-b border-ink/[0.08] bg-surface">
   <div class="flex h-[68px] items-center justify-between gap-3 px-4 sm:px-6">
     <div class="flex min-w-0 items-center gap-3">
-      <button class="grid h-11 w-11 place-items-center rounded-2xl border border-ink/10 bg-surface text-ink shadow-sm transition hover:border-goldfinch-gold/40 hover:bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/30 lg:hidden" type="button" aria-label="Open sidebar" on:click={onOpenMobile}>
+      <button class="grid h-11 w-11 place-items-center rounded-2xl border border-ink/10 bg-surface text-ink shadow-sm transition hover:border-goldfinch-gold/40 hover:bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/30 lg:hidden" type="button" aria-label="Open sidebar" data-guide="menu-button" on:click={onOpenMobile}>
         <Menu size={19} />
       </button>
 
@@ -63,18 +64,20 @@
         {/if}
       </button>
 
-      <div class="min-w-0">
+      <div class="min-w-0" data-guide="page-title">
         <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-forest/70">Goldfinch CMS</p>
         <h1 class="truncate text-lg font-bold tracking-normal text-ink sm:text-xl">{title}</h1>
       </div>
     </div>
 
     <div class="flex items-center gap-2">
+      <AdminGuideButton {title} />
+
       <button class="hidden h-11 w-11 place-items-center rounded-2xl border border-ink/10 bg-surface text-ink/70 shadow-sm transition hover:border-goldfinch-gold/40 hover:bg-sand hover:text-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/30 sm:grid" type="button" aria-label="Notifications">
         <Bell size={18} />
       </button>
 
-      <div class="relative">
+      <div class="relative" data-guide="profile">
         <button
           class="inline-flex h-11 items-center gap-2 rounded-full border border-ink/10 bg-surface py-1 pl-1 pr-2 text-sm font-semibold text-ink shadow-sm transition hover:border-goldfinch-gold/45 hover:bg-sand/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/25"
           type="button"

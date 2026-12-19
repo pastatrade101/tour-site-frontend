@@ -513,7 +513,7 @@
     -->
     <form class="grid gap-6" novalidate on:submit|preventDefault={saveTour}>
       <div class="flex flex-wrap items-center gap-3">
-        <div class="flex min-w-0 flex-1 gap-1 overflow-x-auto rounded-2xl border border-ink/10 bg-surface p-1.5 shadow-sm">
+        <div class="flex min-w-0 flex-1 gap-1 overflow-x-auto rounded-2xl border border-ink/10 bg-surface p-1.5 shadow-sm" data-guide="tour-tabs">
           {#each TABS as [tab, Icon, label] (tab)}
             <!-- Translations needs a saved tour to attach to. -->
             {#if tab !== 'translations' || (mode === 'edit' && tourId)}

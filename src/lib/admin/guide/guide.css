@@ -1,0 +1,225 @@
+/*
+ * The CMS guided-tour card, styled to match the CMS (Inter, forest and gold,
+ * soft shadows). Colours come from the theme variables, so it follows the
+ * Branding page and dark mode. Loaded only when a tour starts.
+ */
+.driver-popover.gf-tour {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  background: rgb(var(--c-surface));
+  color: rgb(var(--c-ink));
+  border: 1px solid rgb(var(--c-ink) / 0.08);
+  border-radius: 16px;
+  padding: 0;
+  min-width: 300px;
+  max-width: min(380px, calc(100vw - 24px));
+  overflow: hidden;
+  box-shadow:
+    0 32px 80px -24px rgb(12 21 16 / 0.55),
+    0 10px 28px -12px rgb(12 21 16 / 0.28);
+  animation: gf-tour-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes gf-tour-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .driver-popover.gf-tour {
+    animation: none;
+  }
+}
+
+/* The arrow is drawn with borders and would not follow the theme; the gap and shadow say enough. */
+.driver-popover.gf-tour .driver-popover-arrow {
+  display: none;
+}
+
+.driver-popover.gf-tour .gf-tour-bar {
+  height: 3px;
+  background: rgb(var(--c-ink) / 0.06);
+}
+
+.driver-popover.gf-tour .gf-tour-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 0 3px 3px 0;
+  background: rgb(var(--c-goldfinch-gold));
+  transition: width 260ms ease;
+}
+
+.driver-popover.gf-tour .gf-tour-eyebrow {
+  margin: 0;
+  padding: 18px 56px 0 22px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(var(--c-forest) / 0.8);
+}
+
+.driver-popover.gf-tour .driver-popover-title {
+  display: block !important;
+  margin: 0;
+  padding: 6px 22px 0;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: rgb(var(--c-heading));
+}
+
+.driver-popover.gf-tour .driver-popover-description {
+  display: block !important;
+  margin: 0;
+  padding: 8px 22px 0;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: rgb(var(--c-ink) / 0.7);
+}
+
+.driver-popover.gf-tour .driver-popover-description b {
+  font-weight: 600;
+  color: rgb(var(--c-ink));
+}
+
+.driver-popover.gf-tour .driver-popover-description ul {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.driver-popover.gf-tour .driver-popover-description li {
+  position: relative;
+  padding-left: 18px;
+}
+
+.driver-popover.gf-tour .driver-popover-description li::before {
+  content: '';
+  position: absolute;
+  top: 0.62em;
+  left: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgb(var(--c-goldfinch-gold));
+}
+
+.driver-popover.gf-tour .driver-popover-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 14px 18px 16px 22px;
+  border-top: 1px solid rgb(var(--c-ink) / 0.07);
+}
+
+.driver-popover.gf-tour .driver-popover-progress-text {
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--c-ink) / 0.45);
+}
+
+.driver-popover.gf-tour .driver-popover-navigation-btns {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.driver-popover.gf-tour .driver-popover-footer button {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  text-shadow: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.driver-popover.gf-tour .driver-popover-footer button:focus-visible {
+  outline: 2px solid rgb(var(--c-forest) / 0.35);
+  outline-offset: 2px;
+}
+
+.driver-popover.gf-tour .driver-popover-footer .driver-popover-prev-btn {
+  border: 1px solid rgb(var(--c-ink) / 0.12);
+  background: rgb(var(--c-surface));
+  color: rgb(var(--c-ink) / 0.75);
+}
+
+.driver-popover.gf-tour .driver-popover-footer .driver-popover-prev-btn:hover {
+  border-color: rgb(var(--c-ink) / 0.22);
+  background: rgb(var(--c-sand) / 0.5);
+  color: rgb(var(--c-ink));
+}
+
+.driver-popover.gf-tour .driver-popover-footer .driver-popover-next-btn {
+  border: 1px solid rgb(var(--c-forest));
+  background: rgb(var(--c-forest));
+  /* White on the light theme's forest, dark on the dark theme's gold. */
+  color: rgb(var(--c-surface));
+  min-width: 84px;
+}
+
+.driver-popover.gf-tour .driver-popover-footer .driver-popover-next-btn::after {
+  content: '→';
+  margin-left: 8px;
+  font-weight: 500;
+}
+
+.driver-popover.gf-tour .driver-popover-footer .driver-popover-next-btn:hover {
+  border-color: rgb(var(--c-deep-green));
+  background: rgb(var(--c-deep-green));
+}
+
+.driver-popover.gf-tour .driver-popover-footer .driver-popover-btn-disabled {
+  display: none !important;
+}
+
+.driver-popover.gf-tour .driver-popover-close-btn {
+  all: unset;
+  box-sizing: border-box;
+  position: absolute;
+  top: 13px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 20px;
+  line-height: 1;
+  color: rgb(var(--c-ink) / 0.4);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.driver-popover.gf-tour .driver-popover-close-btn:hover {
+  background: rgb(var(--c-ink) / 0.06);
+  color: rgb(var(--c-ink));
+}
+
+/* The last step's button says Finish, without the arrow. */
+.driver-popover.gf-tour .driver-popover-footer .gf-tour-finish::after {
+  content: none;
+}

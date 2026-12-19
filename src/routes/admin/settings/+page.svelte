@@ -420,7 +420,7 @@
   {:else}
     <div class="grid gap-5 lg:grid-cols-[240px_1fr] lg:items-start">
       <!-- group nav -->
-      <nav class="flex gap-2 overflow-x-auto rounded-2xl border border-ink/10 bg-surface p-2 shadow-sm lg:sticky lg:top-24 lg:flex-col lg:overflow-visible">
+      <nav class="flex gap-2 overflow-x-auto rounded-2xl border border-ink/10 bg-surface p-2 shadow-sm lg:sticky lg:top-24 lg:flex-col lg:overflow-visible" data-guide="settings-tabs">
         {#each GROUPS as g}
           {@const Icon = g.icon}
           {@const groupDirty = g.fields.some((f) => dirtyKeys.includes(f.key))}
@@ -614,7 +614,7 @@
 <!-- sticky save bar -->
 {#if !loading && !error}
   <div class="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center p-4">
-    <div class="pointer-events-auto flex w-full max-w-[1500px] items-center justify-between gap-4 rounded-2xl border border-ink/10 bg-surface/95 px-5 py-3 shadow-[0_-6px_30px_rgba(57,61,50,0.12)] backdrop-blur">
+    <div class="pointer-events-auto flex w-full max-w-[1500px] items-center justify-between gap-4 rounded-2xl border border-ink/10 bg-surface/95 px-5 py-3 shadow-[0_-6px_30px_rgba(57,61,50,0.12)] backdrop-blur" data-guide="settings-save">
       <p class="text-sm font-medium text-ink/60">
         {#if hasChanges}<span class="font-bold text-goldfinch-gold">{dirtyKeys.length}</span> unsaved change{dirtyKeys.length === 1 ? '' : 's'}{:else}All changes saved{/if}
       </p>

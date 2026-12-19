@@ -239,6 +239,7 @@
   <div class="grid min-w-0 max-w-full gap-4 sm:gap-5">
     <!-- ── The band: money, and whether anyone is waiting ──────────────── -->
     <section
+      data-guide="dash-band"
       class="relative min-w-0 overflow-hidden rounded-[10px] border border-white/10 bg-gradient-to-br from-deep-green via-forest to-[#232620] p-4 text-white shadow-[0_26px_80px_rgba(57,61,50,0.18)] sm:p-6 lg:p-8"
     >
       <div class="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-goldfinch-gold/10 blur-3xl"></div>
@@ -299,7 +300,7 @@
 
     <!-- ── What needs a human ──────────────────────────────────────────── -->
     {#if todo.length}
-      <section class="grid min-w-0 gap-3">
+      <section class="grid min-w-0 gap-3" data-guide="dash-work">
         <div class="flex items-baseline justify-between gap-3">
           <div>
             <p class={eyebrow}>Waiting on you</p>
@@ -476,7 +477,7 @@
     </section>
 
     <!-- ── Movement ────────────────────────────────────────────────────── -->
-    <section class="grid min-w-0 gap-4 lg:grid-cols-2 xl:grid-cols-[1fr_1fr_0.7fr]">
+    <section class="grid min-w-0 gap-4 lg:grid-cols-2 xl:grid-cols-[1fr_1fr_0.7fr]" data-guide="dash-latest">
       <div class={card}>
         <div class="flex items-baseline justify-between gap-3">
           <h2 class="text-base font-bold text-ink">Latest enquiries</h2>
