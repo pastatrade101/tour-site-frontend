@@ -3,17 +3,19 @@
    * The Guide button in the CMS top bar: a tour of the page you are on, the
    * CMS basics tour, and every other page you can open, with ticks for the
    * ones already taken. The basics tour starts by itself once, the first time
-   * someone opens the CMS in this browser. driver.js loads only when a tour
-   * starts (guide-run.ts).
+   * someone opens the CMS in this browser. While a pop-up form is open (it
+   * covers this button), a "Guide me through this form" button offers that
+   * form's own tour. driver.js loads only when a tour starts (guide-run.ts).
    */
   import { afterNavigate, goto } from '$app/navigation';
   import { page } from '$app/stores';
   import { onMount } from 'svelte';
-  import { scale } from 'svelte/transition';
+  import { fly, scale } from 'svelte/transition';
   import { Check, ChevronRight, LifeBuoy, Play, RotateCcw } from '@lucide/svelte';
   import { groups } from '$lib/admin-navigation';
   import { adminSession, can } from '$lib/admin-session';
-  import { PAGE_GUIDES, WELCOME_KEY, markDone, pageKey, readDone, resetDone, setPending, takePending } from '$lib/admin/guide/guide-data';
+  import { FORM_SUFFIX, PAGE_GUIDES, WELCOME_KEY, markDone, pageKey, readDone, resetDone, setPending, takePending } from '$lib/admin/guide/guide-data';
+  import { openFormPanel } from '$lib/admin/guide/guide-dom';
 
   /** The page's name, as the top bar shows it. */
   export let title = '';
@@ -23,10 +25,12 @@
   let running = false;
   let done = new Set<string>();
   let loadedFor: string | null = null;
+  let formOpen = false;
 
   $: user = $adminSession?.sub ?? '';
   $: currentKey = pageKey($page.url.pathname);
   $: currentName = PAGE_GUIDES[currentKey]?.title ?? title;
+  $: formKey = `${currentKey}${FORM_SUFFIX}`;
   $: visibleGroups = groups
     .map((group) => ({ label: group.label, links: group.links.filter((link) => !link.inactivePlaceholder && $can(link.permission)) }))
     .filter((group) => group.links.length > 0);
@@ -59,6 +63,15 @@
     await goto(href);
   };
 
+  /**
+   * Moves the form button's holder to <body>: inside the top bar it would sit
+   * in the bar's layer, under the pop-up form it is meant to float above.
+   */
+  const toBody = (node: HTMLElement) => {
+    document.body.append(node);
+    return { destroy: () => node.remove() };
+  };
+
   const reset = () => {
     done = resetDone(user);
     done = markDone(user, OFFERED);
@@ -86,9 +99,21 @@
     };
     document.addEventListener('click', close);
     document.addEventListener('keydown', onKey);
+    // Notice pop-up forms opening and closing (checked once per frame at most).
+    let queued = 0;
+    const check = () => {
+      queued = 0;
+      formOpen = !!openFormPanel();
+    };
+    const observer = new MutationObserver(() => {
+      if (!queued) queued = requestAnimationFrame(check);
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
     return () => {
       document.removeEventListener('click', close);
       document.removeEventListener('keydown', onKey);
+      observer.disconnect();
+      if (queued) cancelAnimationFrame(queued);
     };
   });
 </script>
@@ -208,4 +233,25 @@
       </div>
     </div>
   {/if}
+</div>
+
+<div use:toBody>
+{#if formOpen && !running}
+  <button
+    class="fixed bottom-4 left-4 z-[80] inline-flex h-11 items-center gap-2 rounded-full border border-ink/10 bg-surface pl-3 pr-4 text-sm font-medium text-ink shadow-[0_16px_40px_-12px_rgba(12,21,16,0.45)] transition hover:border-goldfinch-gold/50 hover:bg-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest/30"
+    type="button"
+    data-guide="form-guide-button"
+    transition:fly={{ y: 12, duration: 260 }}
+    on:click|stopPropagation={() => start(formKey)}
+  >
+    <span class="relative grid h-7 w-7 place-items-center rounded-full bg-forest text-surface">
+      <LifeBuoy size={15} />
+      {#if user && !done.has(formKey)}
+        <span class="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-goldfinch-gold ring-2 ring-surface" aria-hidden="true"></span>
+      {/if}
+    </span>
+    <span class="sm:hidden">Form guide</span>
+    <span class="hidden sm:inline">Guide me through this form</span>
+  </button>
+{/if}
 </div>
