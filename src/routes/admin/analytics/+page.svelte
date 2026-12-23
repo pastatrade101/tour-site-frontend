@@ -26,6 +26,7 @@
   import type { MainLeadsData } from '$lib/components/admin/analytics/types';
   import type { Interpretation as InterpretationData } from '$lib/components/admin/analytics/interpretation';
   import { barConfig, doughnutConfig, funnelConfig, lineConfig } from '$lib/charts';
+  import { stripLocale } from '$lib/i18n';
 
   type Tally = Array<{ label: string; value: number }>;
   // `ok: false` on any of these: a read behind it failed, so its zeros are unknowns.
@@ -63,7 +64,7 @@
   type Ga4 = {
     configured: boolean; error?: string; activeUsers: number; totalUsers: number; sessions: number; pageViews: number;
     byDay: Array<{ date: string; users: number; sessions: number; pageViews: number }>;
-    topPages: Tally; sources: Tally; countries: Tally; devices: Tally;
+    topPages: Tally; contentPages?: Tally; sources: Tally; countries: Tally; devices: Tally;
   };
   // Real Microsoft Clarity aggregates (Data Export API) — nulls where unavailable.
   type ClarityTotals = {
@@ -591,10 +592,19 @@
         { title: 'Devices', list: cleanRows(ga4.devices, 3) }
       ]
     : [];
-  // Most-viewed tours / destinations, derived from real GA4 page paths.
-  const pagesUnder = (prefix: string, n = 6) =>
-    cleanRows((ga4?.topPages ?? []).filter((p) => String(p.label).startsWith(prefix) && String(p.label) !== prefix)
-      .map((p) => ({ label: String(p.label).replace(prefix, '').replace(/\/$/, '') || '—', value: p.value })), n);
+  // Most-viewed tours / destinations, from real GA4 page paths. Language prefixes are stripped
+  // (/de/tours/x and /tours/x are the same tour) and their views added together.
+  const pagesUnder = (prefix: string, n = 6) => {
+    const totals = new Map<string, number>();
+    for (const p of ga4?.contentPages ?? ga4?.topPages ?? []) {
+      const path = stripLocale(String(p.label ?? ''));
+      if (!path.startsWith(prefix)) continue;
+      const slug = path.slice(prefix.length).split('/')[0];
+      if (slug) totals.set(slug, (totals.get(slug) ?? 0) + Number(p.value || 0));
+    }
+    const merged = [...totals].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value);
+    return cleanRows(merged, n);
+  };
   $: topTourPages = ga4?.configured ? pagesUnder('/tours/') : { rows: [], max: 1 };
   $: topDestPages = ga4?.configured ? pagesUnder('/destinations/') : { rows: [], max: 1 };
 
@@ -1103,9 +1113,9 @@
                     {#if blk.d.rows.length}
                       <div class="mt-2 grid gap-2">
                         {#each blk.d.rows as row}
-                          <div class="flex items-center justify-between text-[11px]">
-                            <span class="truncate font-medium text-ink/70" title={row.label}>{row.label}</span>
-                            <span class="font-medium text-ink/50">{row.value}</span>
+                          <div class="flex min-w-0 items-baseline justify-between gap-3 text-[13px]">
+                            <span class="min-w-0 truncate text-ink/70" title={row.label}>{row.label}</span>
+                            <span class="shrink-0 tabular-nums text-ink/50">{row.value.toLocaleString()}</span>
                           </div>
                         {/each}
                       </div>
