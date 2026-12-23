@@ -571,7 +571,8 @@
   const topRows = (t: Tally, n = 6) =>
     (t ?? []).filter((x) => x.value > 0 && x.label !== 'Not specified' && x.label !== '(not set)').slice(0, n);
   const cleanRows = (t: Tally, n = 6) => {
-    const rows = (t ?? []).filter((x) => x.label !== 'Not specified' && x.label !== '(not set)' && x.value > 0).slice(0, n);
+    // Blank labels (GA4 sometimes sends "" for an unknown country) are treated like "(not set)".
+    const rows = (t ?? []).filter((x) => String(x.label ?? '').trim() !== '' && x.label !== 'Not specified' && x.label !== '(not set)' && x.value > 0).slice(0, n);
     return { rows, max: Math.max(1, ...rows.map((x) => x.value)) };
   };
 
@@ -1060,7 +1061,7 @@
         {:else if ga4.error}
           <p class="rounded-xl bg-red-50 p-3 text-sm text-red-700">GA4 error: {ga4.error}</p>
         {:else}
-          <div class="grid gap-4 lg:grid-cols-4">
+          <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {#each [['Users', ga4.totalUsers], ['Sessions', ga4.sessions], ['Page views', ga4.pageViews], ['Active now', ga4.activeUsers]] as [label, value]}
               <div class="rounded-xl bg-surface p-4">
                 <p class="text-2xl font-normal tabular-nums text-heading"><Counter value={Number(value)} /></p>
@@ -1069,19 +1070,19 @@
             {/each}
           </div>
           {#if ga4ListBlocks.length}
-            <div class="mt-4 grid gap-5 lg:grid-cols-2 xl:grid-cols-4">
+            <div class="mt-6 grid gap-x-8 gap-y-6 lg:grid-cols-2 xl:grid-cols-4">
               {#each ga4ListBlocks as block}
-                <div>
-                  <p class="text-xs font-medium text-ink/70">{block.title}</p>
+                <div class="min-w-0">
+                  <h4 class="text-[13px] font-medium text-heading">{block.title}</h4>
                   {#if block.list.rows.length}
-                    <div class="mt-2 grid gap-2">
+                    <div class="mt-3 grid gap-3">
                       {#each block.list.rows as row}
-                        <div>
-                          <div class="flex items-center justify-between text-[11px]">
-                            <span class="truncate font-medium text-ink/70" title={row.label}>{row.label}</span>
-                            <span class="font-medium text-ink/50">{row.value}</span>
+                        <div class="min-w-0">
+                          <div class="flex min-w-0 items-baseline justify-between gap-3 text-[13px]">
+                            <span class="min-w-0 truncate text-ink/70" title={row.label}>{row.label}</span>
+                            <span class="shrink-0 tabular-nums text-ink/55">{row.value}</span>
                           </div>
-                          <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-sand/50">
+                          <div class="mt-1.5 h-1 overflow-hidden rounded-full bg-ink/[0.07]">
                             <div class="h-full rounded-full bg-heading dark:bg-goldfinch-gold" style={`width: ${(row.value / block.list.max) * 100}%`}></div>
                           </div>
                         </div>
@@ -1153,7 +1154,7 @@
             <div class="rounded-xl bg-surface p-4">
               <p class="text-2xl font-normal tabular-nums text-heading">{s.value}</p>
               <p class="mt-0.5 text-xs font-medium capitalize text-ink/60">{s.label.replace(/_/g, ' ')}</p>
-              <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-sand/50">
+              <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-ink/[0.07]">
                 <div class="h-full rounded-full bg-heading dark:bg-goldfinch-gold" style={`width: ${(s.value / statusRows.max) * 100}%`}></div>
               </div>
             </div>
@@ -1198,7 +1199,7 @@
                     <span class="font-medium text-ink/75">{row.label}</span>
                     <span class="font-medium text-ink/55">{row.value}</span>
                   </div>
-                  <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-sand/50">
+                  <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-ink/[0.07]">
                     <div class="h-full rounded-full bg-heading dark:bg-goldfinch-gold" style={`width: ${(row.value / block.max) * 100}%`}></div>
                   </div>
                 </div>
@@ -1233,7 +1234,7 @@
                     <span class={`font-medium text-ink/75 ${eventView === 'dev' ? 'font-mono' : ''}`}>{eventView === 'dev' ? ev.label : prettyEvent(ev.label)}</span>
                     <span class="font-medium text-ink/55">{ev.value}</span>
                   </div>
-                  <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-sand/50">
+                  <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-ink/[0.07]">
                     <div class="h-full rounded-full bg-heading dark:bg-goldfinch-gold" style={`width: ${(ev.value / topEventRows.max) * 100}%`}></div>
                   </div>
                 </div>

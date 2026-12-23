@@ -60,6 +60,8 @@ export const lineConfig = (labels: string[], values: number[], unit = '') => ({
       borderColor: GOLD,
       borderWidth: 2,
       tension: 0.35,
+      // Monotone keeps the curve between real points: no dips below zero or false peaks.
+      cubicInterpolationMode: 'monotone' as const,
       fill: true,
       backgroundColor: AREA,
       pointRadius: 0,
