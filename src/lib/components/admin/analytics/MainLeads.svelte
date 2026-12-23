@@ -89,46 +89,42 @@
   $: clarityOn = Boolean(report?.tracking.clarity.configured || clarityId);
 </script>
 
-<section id="sec-main-leads" class="scroll-mt-24 overflow-hidden rounded-none border border-ink/10 bg-surface shadow-card" aria-labelledby="main-leads-title" aria-busy={loading}>
+<section id="sec-main-leads" class="scroll-mt-24" aria-labelledby="main-leads-title" aria-busy={loading}>
   <!-- header -->
-  <div class="flex flex-col gap-3 border-b border-ink/[0.07] bg-gradient-to-br from-forest/[0.05] to-goldfinch-gold/[0.07] p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
-    <div class="flex min-w-0 items-center gap-3">
-      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-forest text-white"><Target size={20} /></span>
-      <div class="min-w-0">
-        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-forest/70 dark:text-goldfinch-gold">Main leads</p>
-        <h3 id="main-leads-title" class="text-lg font-bold leading-tight text-ink sm:text-xl">Plan My Trip, itinerary form &amp; WhatsApp</h3>
-        <p class="mt-0.5 text-xs text-ink/50">
-          {dateSpan || rangeLabel}{data ? ` · compared with the previous ${data.range.days} day${data.range.days === 1 ? '' : 's'}` : ''}
-        </p>
-      </div>
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div class="min-w-0">
+      <h3 id="main-leads-title" class="text-xl font-medium leading-tight text-heading">Main leads</h3>
+      <p class="mt-1 text-[13px] text-ink/55">
+        Plan My Trip, the itinerary form and WhatsApp. {dateSpan || rangeLabel}{data ? `, compared with the previous ${data.range.days} day${data.range.days === 1 ? '' : 's'}` : ''}
+      </p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
       {#if report}
-        <span class="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs font-bold text-ink/75 ring-1 ring-ink/10">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-ink/[0.05] px-3 py-1.5 text-xs font-medium text-ink/75">
           {totalLeads.toLocaleString()} main lead{totalLeads === 1 ? '' : 's'}
-          {#if smallBase}<span class="font-semibold text-ink/50">vs {totalPrev} before</span>
+          {#if smallBase}<span class="font-medium text-ink/50">vs {totalPrev} before</span>
           {:else if totalChange != null}<span class={totalChange >= 0 ? 'text-emerald-600' : 'text-red-600'}>{totalChange >= 0 ? '+' : '−'}{Math.abs(totalChange)}%</span>{/if}
         </span>
-        <button type="button" class="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs font-bold text-ink/65 ring-1 ring-ink/10 transition hover:ring-goldfinch-gold/50" on:click={() => select('tracking')} title="Tracking health & setup">
+        <button type="button" class="inline-flex items-center gap-1.5 rounded-full bg-ink/[0.05] px-3 py-1.5 text-xs font-medium text-ink/65 transition hover:bg-ink/[0.08]" on:click={() => select('tracking')} title="Tracking health & setup">
           <span class={`h-2 w-2 rounded-full ${ga4On ? 'bg-emerald-500' : 'bg-ink/25'}`}></span>GA4
           <span class={`ml-1 h-2 w-2 rounded-full ${clarityOn ? 'bg-emerald-500' : 'bg-ink/25'}`}></span>Clarity
           {#if trackingGap}<AlertTriangle size={12} class="ml-1 text-amber-600" />{/if}
         </button>
       {/if}
-      <button type="button" on:click={onRetry} disabled={loading} class="inline-flex items-center gap-1.5 rounded-lg border border-ink/10 bg-surface px-3 py-1.5 text-xs font-bold text-ink/65 transition hover:border-goldfinch-gold/40 disabled:opacity-50" aria-label="Refresh main leads">
+      <button type="button" on:click={onRetry} disabled={loading} class="inline-flex items-center gap-1.5 rounded-lg bg-ink/[0.035] px-3 py-1.5 text-xs font-medium text-ink/65 transition disabled:opacity-50 hover:bg-ink/[0.06]" aria-label="Refresh main leads">
         <RefreshCw size={13} class={loading ? 'animate-spin' : ''} /> Refresh
       </button>
     </div>
   </div>
 
-  <div class="grid grid-cols-1 gap-5 p-4 sm:p-5">
+  <div class="mt-6 grid grid-cols-1 gap-6">
     {#if loading && !data}
       <!-- skeleton -->
       <div class="grid grid-cols-1 gap-3 lg:grid-cols-3" aria-hidden="true">
-        {#each Array(3) as _}<div class="h-40 animate-pulse rounded-2xl border border-ink/10 bg-sand/30"></div>{/each}
+        {#each Array(3) as _}<div class="h-40 animate-pulse rounded-2xl bg-ink/[0.035]"></div>{/each}
       </div>
-      <div class="h-9 w-full animate-pulse rounded-xl bg-sand/30" aria-hidden="true"></div>
-      <div class="h-72 animate-pulse rounded-2xl border border-ink/10 bg-sand/30" aria-hidden="true"></div>
+      <div class="h-9 w-full animate-pulse rounded-xl bg-ink/[0.035]" aria-hidden="true"></div>
+      <div class="h-72 animate-pulse rounded-2xl bg-ink/[0.035]" aria-hidden="true"></div>
     {:else if (error && !data) || failed}
       <div class={`grid grid-cols-1 gap-3 transition-opacity ${loading ? 'opacity-60' : ''}`}>
         {#if failed}
@@ -139,7 +135,7 @@
             description="The lead report didn't answer. Your forms and WhatsApp buttons keep recording in the background — nothing is lost." />
         {/if}
         <div class="flex justify-center">
-          <button type="button" on:click={onRetry} disabled={loading} class="inline-flex items-center gap-1.5 rounded-lg bg-forest px-4 py-2 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-50">
+          <button type="button" on:click={onRetry} disabled={loading} class="inline-flex items-center gap-1.5 rounded-lg bg-forest px-4 py-2 text-xs font-medium text-white transition hover:brightness-110 disabled:opacity-50">
             <RefreshCw size={13} class={loading ? 'animate-spin' : ''} /> Try again
           </button>
         </div>
@@ -159,7 +155,7 @@
 
         <!-- panel tabs -->
         <div class="-mx-4 px-4 sm:mx-0 sm:px-0">
-          <div class="grid grid-cols-2 gap-1 rounded-xl border border-ink/10 bg-sand/30 p-1 sm:grid-cols-3 lg:flex lg:min-w-0" role="tablist" aria-label="Main lead details">
+          <div class="grid grid-cols-2 gap-1 rounded-xl bg-ink/[0.035] p-1 sm:grid-cols-3 lg:flex lg:min-w-0" role="tablist" aria-label="Main lead details">
             {#each TABS as t, i (t.key)}
               <button
                 type="button"
@@ -169,12 +165,12 @@
                 aria-controls="main-leads-panel"
                 tabindex={tab === t.key ? 0 : -1}
                 bind:this={tabEls[i]}
-                class={`inline-flex min-w-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-left text-xs font-bold transition lg:shrink-0 lg:whitespace-nowrap ${tab === t.key ? 'bg-forest text-white shadow-sm' : 'text-ink/60 hover:bg-surface hover:text-ink/80'}`}
+                class={`inline-flex min-w-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-left text-xs font-medium transition lg:shrink-0 lg:whitespace-nowrap ${tab === t.key ? 'bg-heading text-surface' : 'text-ink/60 hover:bg-ink/[0.05] hover:text-heading'}`}
                 on:click={() => select(t.key)}
                 on:keydown={(e) => onTabKey(e, i)}
               >
                 <svelte:component this={t.icon} size={13} />{t.label}
-                {#if t.key === 'tracking' && trackingGap}<AlertTriangle size={12} class={tab === t.key ? 'text-white' : 'text-amber-600'} />{/if}
+                {#if t.key === 'tracking' && trackingGap}<AlertTriangle size={12} class={tab === t.key ? 'text-surface' : 'text-amber-600'} />{/if}
               </button>
             {/each}
           </div>

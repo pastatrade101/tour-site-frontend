@@ -48,19 +48,19 @@
 </script>
 
 <div
-  class="group relative flex flex-col rounded-2xl border border-ink/10 bg-surface p-4 shadow-[0_1px_2px_rgba(28,26,22,0.04)] transition duration-200 hover:-translate-y-0.5 hover:border-ink/20 hover:shadow-[0_10px_28px_rgba(28,26,22,0.09)]"
+  class="group relative flex flex-col rounded-2xl bg-ink/[0.035] p-4 transition duration-200 hover:bg-ink/[0.06]   "
 >
   <div class="flex items-start justify-between gap-2">
     <div class="flex min-w-0 items-center gap-2">
       {#if icon}
-        <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg" style={`background:${accent}14;color:${accent}`}>
+        <span class="inline-flex shrink-0" style={`color:${accent}`} aria-hidden="true">
           <svelte:component this={icon} size={15} strokeWidth={2.2} />
         </span>
       {/if}
       <div class="min-w-0">
         <!-- Label and hint wrap (two lines at most) instead of cutting off: the
              hint is the only text saying what the card counts. -->
-        <p class="line-clamp-2 text-[12px] font-semibold leading-4 text-ink/60 [overflow-wrap:anywhere]" title={label}>{label}</p>
+        <p class="line-clamp-2 text-[12px] font-medium leading-4 text-ink/60 [overflow-wrap:anywhere]" title={label}>{label}</p>
         {#if hint}<p class="mt-0.5 line-clamp-2 text-[10px] leading-[13px] text-ink/40 [overflow-wrap:anywhere]" title={hint}>{hint}</p>{/if}
       </div>
     </div>
@@ -73,7 +73,7 @@
     <div class="mt-3 h-7 w-24 animate-pulse rounded-md bg-ink/[0.06]"></div>
     <div class="mt-2.5 h-3 w-20 animate-pulse rounded bg-ink/[0.05]"></div>
   {:else if show}
-    <p class="mt-2 text-[26px] font-extrabold leading-none tracking-tight text-heading">
+    <p class="mt-2 text-[26px] font-normal leading-none tracking-tight tabular-nums text-heading">
       {#if format === 'currency'}${''}<Counter value={value ?? 0} />
       {:else if format === 'percent'}<Counter value={value ?? 0} suffix="%" decimals={Number.isInteger(value) ? 0 : 1} />
       {:else if format === 'duration'}{duration(value ?? 0)}
@@ -82,22 +82,22 @@
     <div class="mt-2.5 flex items-center justify-between gap-2">
       <SourceBadge {source} />
       {#if changePct === 0}
-        <span class="text-[11px] font-bold text-ink/45" title={previousLabel ? `Previous period: ${previousLabel}` : 'vs previous period'}>0%</span>
+        <span class="text-[11px] font-medium text-ink/45" title={previousLabel ? `Previous period: ${previousLabel}` : 'vs previous period'}>0%</span>
       {:else if changePct != null}
-        <span class={`inline-flex items-center gap-0.5 text-[11px] font-bold ${changeGood ? 'text-emerald-600' : 'text-red-500'}`} title={previousLabel ? `Previous period: ${previousLabel}` : 'vs previous period'}>
+        <span class={`inline-flex items-center gap-0.5 text-[11px] font-medium ${changeGood ? 'text-emerald-600' : 'text-red-500'}`} title={previousLabel ? `Previous period: ${previousLabel}` : 'vs previous period'}>
           <svelte:component this={changeUp ? ArrowUpRight : ArrowDownRight} size={12} strokeWidth={2.6} />{Math.abs(changePct)}%
         </span>
       {:else if previousLabel}
-        <span class="min-w-0 truncate text-[11px] font-bold text-ink/45" title={`Previous period: ${previousLabel} — no % change shown for this comparison`}>vs {previousLabel}</span>
+        <span class="min-w-0 truncate text-[11px] font-medium text-ink/45" title={`Previous period: ${previousLabel} — no % change shown for this comparison`}>vs {previousLabel}</span>
       {/if}
     </div>
   {:else}
-    <p class="mt-2 text-[13px] font-semibold text-ink/35">{emptyLabel}</p>
+    <p class="mt-2 text-[13px] font-medium text-ink/35">{emptyLabel}</p>
     <div class="mt-2.5 flex items-center justify-between gap-2">
       <SourceBadge {source} />
       {#if deepLink}
         <a
-          class="inline-flex items-center gap-0.5 text-[11px] font-bold text-forest transition hover:gap-1 hover:underline"
+          class="inline-flex items-center gap-0.5 text-[11px] font-medium text-forest transition hover:gap-1 hover:underline"
           href={deepLink}
           target="_blank"
           rel="noopener noreferrer"

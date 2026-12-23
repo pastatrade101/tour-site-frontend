@@ -23,48 +23,48 @@
 </script>
 
 {#if rows.length}
-  <div class="overflow-hidden rounded-2xl border border-ink/10 bg-surface shadow-[0_1px_2px_rgba(28,26,22,0.04)]">
+  <div class="overflow-hidden rounded-2xl bg-ink/[0.035] ">
     <div class="overflow-x-auto">
       <table class="w-full min-w-[600px] text-left text-[12px]">
-        <thead class="bg-sand/50 text-[10px] uppercase tracking-[0.08em] text-ink/50">
+        <thead class="bg-sand/50 text-xs text-ink/50">
           <tr>
-            <th class="whitespace-nowrap px-4 py-2.5 font-bold" scope="col">First-touch source</th>
+            <th class="whitespace-nowrap px-4 py-2.5 font-medium" scope="col">First-touch source</th>
             {#each COLS as c}
-              <th class="whitespace-nowrap px-3 py-2.5 text-right font-bold" scope="col">
+              <th class="whitespace-nowrap px-3 py-2.5 text-right font-medium" scope="col">
                 <span class="inline-flex items-center gap-1.5"><span class="h-2 w-2 rounded-full" style={`background:${c.accent}`}></span>{c.label}</span>
               </th>
             {/each}
-            <th class="px-4 py-2.5 text-right font-bold" scope="col">Total</th>
+            <th class="px-4 py-2.5 text-right font-medium" scope="col">Total</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-ink/[0.07]">
+        <tbody class=" ">
           {#each rows as r (r.label)}
             <tr class="transition hover:bg-sand/25">
-              <th class="px-4 py-2.5 text-left font-semibold text-ink/80" scope="row">
+              <th class="px-4 py-2.5 text-left font-medium text-ink/80" scope="row">
                 <span class="block max-w-[220px] truncate" title={r.label}>{r.label}</span>
                 <span class="mt-1 block h-1 overflow-hidden rounded-full bg-ink/[0.06]" aria-hidden="true">
-                  <span class="block h-full rounded-full bg-gradient-to-r from-forest to-goldfinch-gold" style={`width:${Math.max(4, (r.total / max) * 100)}%`}></span>
+                  <span class="block h-full rounded-full bg-heading dark:bg-goldfinch-gold" style={`width:${Math.max(4, (r.total / max) * 100)}%`}></span>
                 </span>
               </th>
               {#each COLS as c}
-                <td class={`px-3 py-2.5 text-right tabular-nums ${r[c.key] ? 'font-semibold text-ink/75' : 'text-ink/30'}`}>{r[c.key] ? r[c.key].toLocaleString() : '–'}</td>
+                <td class={`px-3 py-2.5 text-right tabular-nums ${r[c.key] ? 'font-medium text-ink/75' : 'text-ink/30'}`}>{r[c.key] ? r[c.key].toLocaleString() : '–'}</td>
               {/each}
-              <td class="px-4 py-2.5 text-right font-extrabold text-heading tabular-nums">{r.total.toLocaleString()}</td>
+              <td class="px-4 py-2.5 text-right font-medium text-heading tabular-nums">{r.total.toLocaleString()}</td>
             </tr>
           {/each}
         </tbody>
-        <tfoot class="border-t border-ink/10 bg-sand/25 text-ink/60">
+        <tfoot class="  bg-ink/[0.035] text-ink/60">
           <tr>
-            <th class="px-4 py-2.5 text-left text-[11px] font-bold" scope="row">Shown sources</th>
-            {#each COLS as c}<td class="px-3 py-2.5 text-right font-bold tabular-nums">{totals[c.key].toLocaleString()}</td>{/each}
-            <td class="px-4 py-2.5 text-right font-extrabold text-ink/80 tabular-nums">{totals.total.toLocaleString()}</td>
+            <th class="px-4 py-2.5 text-left text-[11px] font-medium" scope="row">Shown sources</th>
+            {#each COLS as c}<td class="px-3 py-2.5 text-right font-medium tabular-nums">{totals[c.key].toLocaleString()}</td>{/each}
+            <td class="px-4 py-2.5 text-right font-medium text-ink/80 tabular-nums">{totals.total.toLocaleString()}</td>
           </tr>
         </tfoot>
       </table>
     </div>
   </div>
   <p class="mt-2 text-[11px] leading-5 text-ink/45">
-    Google Ads = the enquiry carried a gclid; UTM sources show as <span class="font-semibold">source / medium</span>; otherwise the referring site decides (Google organic, other search, social, TripAdvisor). “Direct / unknown” = no referrer or campaign tag — typed URLs, apps and private browsers.
+    Google Ads = the enquiry carried a gclid; UTM sources show as <span class="font-medium">source / medium</span>; otherwise the referring site decides (Google organic, other search, social, TripAdvisor). “Direct / unknown” = no referrer or campaign tag — typed URLs, apps and private browsers.
   </p>
 {:else}
   <AnalyticsEmpty icon={Compass} title="No lead sources yet" minHeight={200}

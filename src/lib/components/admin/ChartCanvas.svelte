@@ -15,6 +15,7 @@
   let chart: any = null;
   let mounted = false;
   let resizeObserver: ResizeObserver | null = null;
+  let themeObserver: MutationObserver | null = null;
 
   onMount(async () => {
     const [{ Chart, registerables }, datalabels] = await Promise.all([
@@ -37,11 +38,17 @@
       resizeObserver.observe(container);
     }
     requestAnimationFrame(() => chart?.resize?.());
+    // Bar and slice colours follow the light/dark theme; redraw when it changes.
+    themeObserver = new MutationObserver(() => chart?.update?.('none'));
+    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   });
 
   onDestroy(() => {
     resizeObserver?.disconnect();
+    themeObserver?.disconnect();
     try { chart?.destroy?.(); } catch { /* ignore */ }
+    // A queued resize or theme redraw must not reach a destroyed chart.
+    chart = null;
   });
 
   // Update (re-animates) when the data/options objects change.

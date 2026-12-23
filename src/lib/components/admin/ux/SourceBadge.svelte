@@ -20,7 +20,7 @@
 </script>
 
 <span
-  class="inline-flex items-center gap-1 rounded-full bg-ink/[0.04] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.04em] text-ink/50"
+  class="inline-flex items-center gap-1 rounded-full bg-ink/[0.04] px-1.5 py-0.5 text-xs font-medium text-ink/50"
   title={`Source: ${cfg.label}`}
 >
   <span class="h-1.5 w-1.5 shrink-0 rounded-full" style={`background:${cfg.color}`}></span>

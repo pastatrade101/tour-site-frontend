@@ -1,8 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import {
-    ArrowRight, CircleCheck, Eye, Lightbulb, OctagonAlert, RefreshCw, ScanSearch, Sprout
-  } from '@lucide/svelte';
+  import { ArrowRight, CircleCheck, RefreshCw, ScanSearch, Sprout } from '@lucide/svelte';
   import AnalyticsEmpty from '../AnalyticsEmpty.svelte';
   import SourceBadge from '../ux/SourceBadge.svelte';
   import { shortDate } from './types';
@@ -24,38 +22,14 @@
   export let rangeLabel = '';
   export let onRetry: () => void = () => {};
 
-  // One colour and one icon per kind, used for the bar, chips, group heading
-  // and the next-step arrow: problem = red, watch = amber, opportunity = gold,
-  // win = green. The icon travels with the colour so amber "watch" and gold
-  // "opportunity" never rely on hue alone to tell apart.
-  const KIND: Record<InterpretationKind, {
-    chip: string; group: string; tally: (n: number) => string; icon: typeof ArrowRight;
-    card: string; bar: string; ink: string; badge: string; arrow: string;
-  }> = {
-    problem: {
-      chip: 'Problem', group: 'Needs attention', tally: () => 'to fix', icon: OctagonAlert,
-      card: 'border-red-300/60 bg-red-50/40 dark:border-red-500/30 dark:bg-red-500/[0.06]',
-      bar: 'bg-red-500', ink: 'text-red-600 dark:text-red-400',
-      badge: 'bg-red-500/[0.12] text-red-700 dark:text-red-300', arrow: 'text-red-600 dark:text-red-400'
-    },
-    watch: {
-      chip: 'Watch', group: 'Keep an eye on', tally: () => 'to watch', icon: Eye,
-      card: 'border-amber-300/60 bg-amber-50/40 dark:border-amber-500/30 dark:bg-amber-500/[0.06]',
-      bar: 'bg-amber-500', ink: 'text-amber-600 dark:text-amber-400',
-      badge: 'bg-amber-500/15 text-amber-700 dark:text-amber-300', arrow: 'text-amber-600 dark:text-amber-400'
-    },
-    opportunity: {
-      chip: 'Opportunity', group: 'Opportunities', tally: (n) => (n === 1 ? 'opportunity' : 'opportunities'), icon: Lightbulb,
-      card: 'border-goldfinch-gold/45 bg-surface',
-      bar: 'bg-goldfinch-gold', ink: 'text-clay',
-      badge: 'bg-goldfinch-gold/15 text-clay', arrow: 'text-clay'
-    },
-    win: {
-      chip: 'Win', group: 'Going well', tally: () => 'going well', icon: CircleCheck,
-      card: 'border-emerald-300/60 bg-emerald-50/40 dark:border-emerald-500/30 dark:bg-emerald-500/[0.05]',
-      bar: 'bg-emerald-500', ink: 'text-emerald-600 dark:text-emerald-400',
-      badge: 'bg-emerald-500/[0.12] text-emerald-700 dark:text-emerald-300', arrow: 'text-emerald-600 dark:text-emerald-400'
-    }
+  // One colour per kind, shown as a small dot beside the kind's name (never
+  // colour alone): problem = red, watch = amber, opportunity = gold, win = green.
+  // Cards themselves stay one neutral tone, so the page reads calm and flat.
+  const KIND: Record<InterpretationKind, { chip: string; group: string; tally: (n: number) => string; dot: string; ink: string }> = {
+    problem: { chip: 'Problem', group: 'Needs attention', tally: () => 'to fix', dot: 'bg-red-500', ink: 'text-red-700 dark:text-red-300' },
+    watch: { chip: 'Watch', group: 'Keep an eye on', tally: () => 'to watch', dot: 'bg-amber-500', ink: 'text-amber-700 dark:text-amber-300' },
+    opportunity: { chip: 'Opportunity', group: 'Opportunities', tally: (n) => (n === 1 ? 'opportunity' : 'opportunities'), dot: 'bg-goldfinch-gold', ink: 'text-clay' },
+    win: { chip: 'Win', group: 'Going well', tally: () => 'going well', dot: 'bg-emerald-500', ink: 'text-emerald-700 dark:text-emerald-300' }
   };
 
   // The server answered but could not read the period (ok false): its zeros
@@ -126,38 +100,33 @@
   };
 </script>
 
-<section id="sec-interpretation" class="scroll-mt-24 overflow-hidden rounded-none border border-ink/10 bg-surface shadow-card" aria-labelledby="interpretation-title" aria-busy={loading}>
-  <!-- header: label · title · basis · tally + refresh -->
-  <div class="flex flex-col gap-3 border-b border-ink/[0.07] bg-gradient-to-br from-goldfinch-gold/[0.07] to-transparent p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between">
-    <div class="flex min-w-0 items-center gap-3">
-      <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-forest text-white"><ScanSearch size={20} /></span>
-      <div class="min-w-0">
-        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-forest/70 dark:text-goldfinch-gold">Built-in intelligence</p>
-        <h3 id="interpretation-title" class="text-lg font-bold leading-tight text-ink sm:text-xl">What this period tells you</h3>
-        {#if basisLine}<p class="mt-0.5 text-xs text-ink/50 [overflow-wrap:anywhere]">{basisLine}</p>{/if}
-      </div>
+<section id="sec-interpretation" class="scroll-mt-24" aria-labelledby="interpretation-title" aria-busy={loading}>
+  <!-- title · basis · tally + refresh -->
+  <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+    <div class="min-w-0">
+      <h3 id="interpretation-title" class="text-xl font-medium leading-tight text-heading">What this period tells you</h3>
+      {#if basisLine}<p class="mt-1 text-[13px] text-ink/55 [overflow-wrap:anywhere]">{basisLine}</p>{/if}
     </div>
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
       {#each groups as g (g.kind)}
-        <span class="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-1 text-[11px] font-bold text-ink/70 ring-1 ring-ink/10">
-          <svelte:component this={KIND[g.kind].icon} size={12} strokeWidth={2.4} class={KIND[g.kind].ink} />{g.items.length} {KIND[g.kind].tally(g.items.length)}
+        <span class="inline-flex items-center gap-2 text-[13px] text-ink/65">
+          <span class={`h-2 w-2 shrink-0 rounded-full ${KIND[g.kind].dot}`} aria-hidden="true"></span>{g.items.length} {KIND[g.kind].tally(g.items.length)}
         </span>
       {/each}
-      <button type="button" on:click={onRetry} disabled={loading} class="inline-flex items-center gap-1.5 rounded-lg border border-ink/10 bg-surface px-3 py-1.5 text-xs font-bold text-ink/65 transition hover:border-goldfinch-gold/40 disabled:opacity-50" aria-label="Refresh this period's reading">
-        <RefreshCw size={13} class={loading ? 'animate-spin' : ''} /> Refresh
+      <button type="button" on:click={onRetry} disabled={loading} class="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-ink/[0.05] px-3 text-[13px] text-ink/70 transition hover:bg-ink/[0.08] hover:text-heading focus:outline-none focus-visible:ring-2 focus-visible:ring-goldfinch-gold disabled:opacity-50" aria-label="Refresh this period's reading">
+        <RefreshCw size={14} class={loading ? 'animate-spin' : ''} aria-hidden="true" /> Refresh
       </button>
     </div>
   </div>
 
-  <div class="grid grid-cols-1 gap-5 p-4 sm:p-5">
+  <div class="mt-6 grid grid-cols-1 gap-8">
     {#if loading && !interpretation}
-      <!-- skeleton -->
       <div class="grid gap-2.5" aria-hidden="true">
-        <div class="h-6 w-11/12 animate-pulse rounded bg-ink/[0.07]"></div>
-        <div class="h-6 w-2/3 animate-pulse rounded bg-ink/[0.05]"></div>
+        <div class="h-7 w-11/12 animate-pulse rounded-lg bg-ink/[0.06]"></div>
+        <div class="h-7 w-2/3 animate-pulse rounded-lg bg-ink/[0.04]"></div>
       </div>
       <div class="grid grid-cols-1 gap-3 lg:grid-cols-2" aria-hidden="true">
-        {#each Array(4) as _}<div class="h-36 animate-pulse rounded-2xl border border-ink/10 bg-sand/30"></div>{/each}
+        {#each Array(4) as _}<div class="h-40 animate-pulse rounded-2xl bg-ink/[0.035]"></div>{/each}
       </div>
     {:else if (!interpretation && error) || failed}
       <div class="grid grid-cols-1 gap-3">
@@ -166,8 +135,8 @@
             ? "One of the reads behind this reading failed, so it would be incomplete and isn't shown — try again. Nothing is lost: your forms and buttons keep recording."
             : "The figures didn't come back this time. Nothing is lost — the numbers below are unaffected, and this reading fills in again on the next try."} />
         <div class="flex justify-center">
-          <button type="button" on:click={onRetry} disabled={loading} class="inline-flex items-center gap-1.5 rounded-lg bg-forest px-4 py-2 text-xs font-bold text-white transition hover:brightness-110 disabled:opacity-50">
-            <RefreshCw size={13} /> Try again
+          <button type="button" on:click={onRetry} disabled={loading} class="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-forest px-4 text-[13px] font-medium text-white transition hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-goldfinch-gold disabled:opacity-50">
+            <RefreshCw size={14} aria-hidden="true" /> Try again
           </button>
         </div>
       </div>
@@ -175,48 +144,46 @@
       <AnalyticsEmpty icon={ScanSearch} title="Nothing to read yet for this period" minHeight={160}
         description="Once visitors use Plan My Trip, the itinerary form or the WhatsApp buttons, this panel says in plain words what changed, what needs attention and what to do next — with the numbers behind every point." />
     {:else}
-      <div class={`grid grid-cols-1 gap-5 transition-opacity ${loading ? 'pointer-events-none opacity-60' : ''}`}>
+      <div class={`grid grid-cols-1 gap-8 transition-opacity ${loading ? 'pointer-events-none opacity-60' : ''}`}>
         {#if headline}
-          <p class="border-l-4 border-goldfinch-gold pl-4 text-lg font-semibold leading-snug text-heading [overflow-wrap:anywhere] sm:text-xl">{headline}</p>
+          <p class="max-w-4xl text-xl font-light leading-snug text-heading [overflow-wrap:anywhere] sm:text-2xl">{headline}</p>
         {/if}
 
         {#if groups.length}
           {#each groups as g (g.kind)}
             {@const k = KIND[g.kind]}
             <div class="min-w-0">
-              <p class="mb-2.5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-ink/45">
-                <svelte:component this={k.icon} size={13} strokeWidth={2.4} class={k.ink} aria-hidden="true" />{k.group} · {g.items.length}
-              </p>
+              <h4 class="mb-3 flex items-center gap-2 text-[13px] font-medium text-ink/70">
+                <span class={`h-2 w-2 shrink-0 rounded-full ${k.dot}`} aria-hidden="true"></span>{k.group}
+                <span class="font-normal text-ink/45">{g.items.length}</span>
+              </h4>
               <ul class="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {#each g.items as f (f.id)}
                   {@const linked = Boolean(f.anchor) && present.has(anchorId(f.anchor))}
-                  <li class={`relative flex min-w-0 flex-col overflow-hidden rounded-2xl border p-4 pl-5 shadow-[0_1px_2px_rgba(28,26,22,0.04)] ${k.card}`}>
-                    <span class={`absolute inset-y-0 left-0 w-1 ${k.bar}`} aria-hidden="true"></span>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <span class={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${k.badge}`}>
-                        <svelte:component this={k.icon} size={12} strokeWidth={2.4} />{k.chip}
-                      </span>
-                      <span class="rounded-full bg-ink/[0.05] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ink/50">{AREA_LABEL[f.area] ?? f.area}</span>
+                  <li class="flex min-w-0 flex-col rounded-2xl bg-ink/[0.035] p-5">
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px]">
+                      <span class={`font-medium ${k.ink}`}>{k.chip}</span>
+                      <span class="text-ink/50">{AREA_LABEL[f.area] ?? f.area}</span>
                       <span class="ml-auto"><SourceBadge source={f.source} /></span>
                     </div>
-                    <p class="mt-2 text-[14px] font-bold leading-snug text-heading [overflow-wrap:anywhere]">{f.title}</p>
-                    <p class="mt-1 text-[12px] leading-5 text-ink/55 [overflow-wrap:anywhere]">{f.evidence}</p>
+                    <p class="mt-2.5 text-[15px] font-medium leading-snug text-heading [overflow-wrap:anywhere]">{f.title}</p>
+                    <p class="mt-1.5 text-[13px] leading-5 text-ink/60 [overflow-wrap:anywhere]">{f.evidence}</p>
                     {#if f.action}
-                      <p class="mt-2.5 flex items-start gap-2 rounded-xl bg-surface/80 px-3 py-2 text-[12px] leading-5 text-ink/75 ring-1 ring-ink/[0.06]">
-                        <ArrowRight size={14} strokeWidth={2.4} class={`mt-0.5 shrink-0 ${k.arrow}`} />
-                        <span class="min-w-0 [overflow-wrap:anywhere]"><span class="font-bold text-ink/85">Next step:</span> {f.action}</span>
+                      <p class="mt-4 flex items-start gap-2.5 rounded-xl bg-surface px-3.5 py-3 text-[13px] leading-5 text-ink/75">
+                        <ArrowRight size={15} class={`mt-0.5 shrink-0 ${k.ink}`} aria-hidden="true" />
+                        <span class="min-w-0 [overflow-wrap:anywhere]"><span class="font-medium text-heading">Next step:</span> {f.action}</span>
                       </p>
                     {/if}
                     {#if f.confidence === 'early' || linked}
-                      <div class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-3">
+                      <div class="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-4">
                         {#if f.confidence === 'early'}
-                          <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-ink/50" title="Fewer than 20 to go on — worth noting, but it can still change.">
-                            <Sprout size={12} /> Early signal · small numbers so far
+                          <span class="inline-flex items-center gap-1.5 text-[12px] text-ink/50" title="Fewer than 20 to go on — worth noting, but it can still change.">
+                            <Sprout size={13} aria-hidden="true" /> Early signal, small numbers so far
                           </span>
                         {/if}
                         {#if linked && f.anchor}
-                          <a href={f.anchor} on:click={(e) => jump(e, f.anchor ?? '')} class="ml-auto inline-flex items-center gap-1 text-[11px] font-bold text-forest hover:underline">
-                            See details <ArrowRight size={12} />
+                          <a href={f.anchor} on:click={(e) => jump(e, f.anchor ?? '')} class="ml-auto inline-flex items-center gap-1 rounded text-[12px] font-medium text-forest hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-goldfinch-gold">
+                            See details <ArrowRight size={13} aria-hidden="true" />
                           </a>
                         {/if}
                       </div>
@@ -227,13 +194,13 @@
             </div>
           {/each}
         {:else}
-          <p class="flex items-start gap-2.5 rounded-xl border border-dashed border-ink/[0.12] bg-sand/20 px-4 py-3 text-[13px] leading-6 text-ink/60">
-            <CircleCheck size={16} class="mt-1 shrink-0 text-ink/40" />
+          <p class="flex items-start gap-2.5 rounded-2xl bg-ink/[0.035] px-5 py-4 text-[13px] leading-6 text-ink/60">
+            <CircleCheck size={16} class="mt-1 shrink-0 text-ink/40" aria-hidden="true" />
             Nothing stands out yet — no change is big enough, and no count high enough, to call out on its own.
           </p>
         {/if}
 
-        <p class="text-[11px] leading-5 text-ink/45">
+        <p class="text-[12px] leading-5 text-ink/45">
           Worked out from your own figures by fixed rules — each point shows the numbers behind it and where they come from.
           “Early signal” means fewer than 20 to go on, so it can still change.
         </p>

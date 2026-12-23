@@ -31,14 +31,14 @@
 </script>
 
 <div class="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-  <div class="rounded-2xl border border-ink/10 bg-surface p-4 shadow-[0_1px_2px_rgba(28,26,22,0.04)] sm:p-5">
+  <div class="rounded-2xl bg-ink/[0.035] p-4 sm:p-5">
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div>
-        <p class="flex items-center gap-1.5 text-[13px] font-bold text-ink/80"><ClipboardList size={15} class="text-ink/45" /> Itinerary form funnel</p>
+        <p class="flex items-center gap-1.5 text-[13px] font-medium text-ink/80"><ClipboardList size={15} class="text-ink/45" /> Itinerary form funnel</p>
         <p class="mt-0.5 text-[11px] text-ink/45">Visitors the tracker followed on tour and booking pages (those who declined analytics are counted as leads, not here).</p>
       </div>
       {#if opened > 0}
-        <span class="rounded-full bg-forest/10 px-2.5 py-1 text-[11px] font-bold text-forest dark:text-goldfinch-gold" title="Submitted ÷ opened">
+        <span class="rounded-full bg-forest/10 px-2.5 py-1 text-[11px] font-medium text-forest dark:text-goldfinch-gold" title="Submitted ÷ opened">
           {Math.min(100, Math.round((submitted / opened) * 1000) / 10)}% opened → submitted
         </span>
       {/if}
@@ -49,13 +49,13 @@
       <div class="mt-3 grid grid-cols-1 gap-2 lg:grid-cols-3">
         {#each handoffs as h (h.key)}
           {@const isWeak = weakest?.key === h.key}
-          <div class={`rounded-xl border p-3 ${isWeak ? 'border-amber-300/70 bg-amber-50/50 dark:bg-amber-500/[0.08]' : 'border-ink/[0.07] bg-sand/20'}`}>
-            <p class="flex items-center gap-1 text-xl font-extrabold text-heading tabular-nums">
+          <div class={`rounded-xl p-3 ${isWeak ? ' bg-amber-50/50 dark:bg-amber-500/[0.08]' : ' bg-ink/[0.035]'}`}>
+            <p class="flex items-center gap-1 text-xl font-medium text-heading tabular-nums">
               {h.rate == null ? '—' : `${h.rate}%`}
               {#if isWeak}<AlertTriangle size={14} class="text-amber-600" />{/if}
             </p>
-            <p class="mt-0.5 text-[11px] font-semibold text-ink/55">{h.from} → {h.to}</p>
-            {#if isWeak}<p class="mt-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700">Weakest hand-off</p>{/if}
+            <p class="mt-0.5 text-[11px] font-medium text-ink/55">{h.from} → {h.to}</p>
+            {#if isWeak}<p class="mt-0.5 text-xs font-medium text-amber-700">Weakest hand-off</p>{/if}
           </div>
         {/each}
       </div>
@@ -78,9 +78,9 @@
   <div class="grid grid-cols-1 content-start gap-4">
     <BreakdownBars title="Top tours by itinerary leads" source="makutano" rows={itinerary?.topTours ?? []} icon={Trophy} {accent}
       emptyText="No tour enquiries in this period yet." />
-    <div class={`rounded-2xl border p-4 shadow-[0_1px_2px_rgba(28,26,22,0.04)] ${itinerary?.submitErrors ? 'border-red-300/60 bg-red-50/40 dark:bg-red-500/[0.06]' : 'border-ink/10 bg-surface'}`}>
-      <p class="flex items-center gap-1 text-[11px] font-semibold text-ink/55">{#if itinerary?.submitErrors}<AlertTriangle size={11} class="text-red-500" />{/if}Submit errors</p>
-      <p class="mt-1 text-2xl font-extrabold text-heading tabular-nums">{(itinerary?.submitErrors ?? 0).toLocaleString()}</p>
+    <div class={`rounded-2xl p-4 ${itinerary?.submitErrors ? ' bg-red-50/40 dark:bg-red-500/[0.06]' : ' bg-ink/[0.035]'}`}>
+      <p class="flex items-center gap-1 text-[11px] font-medium text-ink/55">{#if itinerary?.submitErrors}<AlertTriangle size={11} class="text-red-500" />{/if}Submit errors</p>
+      <p class="mt-1 text-2xl font-normal text-heading tabular-nums">{(itinerary?.submitErrors ?? 0).toLocaleString()}</p>
       <p class="mt-0.5 text-[11px] leading-4 text-ink/45">
         {itinerary?.submitErrors ? 'Visitors pressed send and the request failed — they may have given up. Check the API logs for these times.' : 'No failed sends in this period.'}
       </p>

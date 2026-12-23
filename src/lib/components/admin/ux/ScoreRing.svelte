@@ -31,10 +31,10 @@
   </svg>
   <div class="absolute inset-0 grid place-content-center text-center">
     {#if score == null}
-      <span class="text-lg font-bold text-ink/35">N/A</span>
+      <span class="text-lg font-medium text-ink/35">N/A</span>
     {:else}
-      <span class="text-[26px] font-extrabold leading-none text-heading">{Math.round($tw as number)}</span>
-      {#if label}<span class="mt-0.5 text-[10px] font-bold uppercase tracking-wide" style={`color:${color}`}>{label}</span>{/if}
+      <span class="text-[26px] font-medium leading-none text-heading">{Math.round($tw as number)}</span>
+      {#if label}<span class="mt-0.5 text-xs font-medium  " style={`color:${color}`}>{label}</span>{/if}
     {/if}
   </div>
 </div>

@@ -4,7 +4,7 @@
   import { cubicIn, cubicOut } from 'svelte/easing';
   import {
     Activity, AlertTriangle, AppWindow, ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Check,
-    CheckCircle2, ClipboardList, Compass, Copy, Download, ExternalLink, Eye, Filter, Flame, Globe, Hand, History,
+    CheckCircle2, ClipboardList, Compass, Copy, Download, ExternalLink, Eye, Flame, Globe, Hand, History,
     Info, Lightbulb, Link2, ListChecks, MapPin, MessageCircle, Monitor, MousePointer2, MousePointerClick,
     MoveVertical, PlayCircle, RefreshCw, ScanEye, Send, ShieldCheck, Target, TrendingUp, Trophy, Users, Zap
   } from '@lucide/svelte';
@@ -610,22 +610,21 @@
     : { rows: [], max: 1 };
 </script>
 
-<section class="grid min-h-full min-w-0 gap-5 overflow-x-clip bg-white p-3 sm:gap-6 sm:p-6">
+<section class="grid min-h-full min-w-0 grid-cols-1 content-start gap-6 overflow-x-clip bg-surface p-4 sm:gap-8 sm:p-8">
   <!-- header + range filter -->
-  <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-    <div>
-      <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-forest/70">Insights</p>
-      <h2 class="mt-1 text-2xl font-bold text-ink">Analytics &amp; lead performance</h2>
-      <p class="mt-1 text-sm text-ink/55">
-        What's working, what's not, and what to do next.{#if lastUpdatedLabel}<span class="ml-1 text-ink/40">· {lastUpdatedLabel}</span>{/if}
+  <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+    <div class="min-w-0">
+      <h2 class="text-2xl font-medium tracking-tight text-heading sm:text-[28px]">Analytics</h2>
+      <p class="mt-1.5 text-sm text-ink/55">
+        What's working, what isn't, and what to do next.{#if lastUpdatedLabel}<span class="ml-1 text-ink/45">{lastUpdatedLabel}</span>{/if}
       </p>
     </div>
-    <div class="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
-      <Filter size={15} class="mr-1 hidden text-ink/40 sm:block" />
+    <div class="grid grid-cols-3 gap-1 rounded-xl bg-ink/[0.045] p-1 sm:inline-flex sm:w-auto" role="group" aria-label="Date range">
       {#each RANGES as r}
         <button
-          class={`min-h-9 rounded-lg px-2 py-1.5 text-xs font-bold transition sm:px-3 ${range === r.k ? 'bg-forest text-white' : 'border border-ink/10 bg-surface text-ink/65 hover:border-goldfinch-gold/40'}`}
+          class={`min-h-9 rounded-lg px-3 text-[13px] transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-goldfinch-gold ${range === r.k ? 'bg-heading font-medium text-surface' : 'text-ink/65 hover:bg-ink/[0.05] hover:text-heading'}`}
           type="button"
+          aria-pressed={range === r.k}
           on:click={() => setRange(r.k)}
         >{r.l}</button>
       {/each}
@@ -633,32 +632,23 @@
   </div>
 
   <!-- Workspace navigation: the content below is intentionally split into focused reports. -->
-  <div class="sticky top-0 z-30 -mx-3 border-y border-ink/10 bg-white/95 px-3 py-2 shadow-[0_8px_18px_-18px_rgba(28,26,22,0.6)] backdrop-blur sm:-mx-5 sm:px-5 lg:mx-0 lg:px-0">
-    <div class="overflow-visible">
-      <div class="grid min-w-0 grid-cols-2 gap-1 sm:grid-cols-4 xl:grid-cols-7" role="tablist" aria-label="Analytics report areas">
-        {#each ANALYTICS_TABS as tab, index (tab.key)}
-          {@const TabIcon = tab.icon}
-          <button
-            type="button"
-            role="tab"
-            id={`analytics-tab-${tab.key}`}
-            aria-selected={activeAnalyticsTab === tab.key}
-            aria-controls={`analytics-panel-${tab.key}`}
-            tabindex={activeAnalyticsTab === tab.key ? 0 : -1}
-            bind:this={analyticsTabEls[index]}
-            on:click={() => setAnalyticsTab(tab.key)}
-            on:keydown={(event) => onAnalyticsTabKey(event, index)}
-            class={`group relative flex min-w-0 items-center gap-2 rounded-xl px-3 py-2 text-left transition-[background-color,color,box-shadow,transform] duration-200 ease-out active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-goldfinch-gold ${activeAnalyticsTab === tab.key ? 'bg-forest text-white shadow-[0_6px_16px_rgba(21,55,51,0.18)]' : 'text-ink/60 hover:bg-surface hover:text-ink'}`}
-          >
-            <span class={`grid h-7 w-7 shrink-0 place-items-center rounded-lg ${activeAnalyticsTab === tab.key ? 'bg-white/14 text-goldfinch-gold' : 'bg-ink/[0.05] text-forest'}`}><TabIcon size={14} /></span>
-            <span class="min-w-0">
-              <span class="block truncate text-xs font-bold">{tab.label}</span>
-              <span class={`mt-0.5 hidden truncate text-[10px] font-medium sm:block ${activeAnalyticsTab === tab.key ? 'text-white/65' : 'text-ink/40'}`}>{tab.description}</span>
-            </span>
-            <span class={`absolute inset-x-3 bottom-1 h-0.5 rounded-full bg-goldfinch-gold transition-[transform,opacity] duration-300 ease-out ${activeAnalyticsTab === tab.key ? 'scale-x-100 opacity-100' : 'scale-x-0 opacity-0'}`} aria-hidden="true"></span>
-          </button>
-        {/each}
-      </div>
+  <div class="sticky top-0 z-30 -mx-4 min-w-0 bg-surface px-4 py-2 sm:-mx-8 sm:px-8">
+    <div class="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Analytics report areas">
+      {#each ANALYTICS_TABS as tab, index (tab.key)}
+        <button
+          type="button"
+          role="tab"
+          id={`analytics-tab-${tab.key}`}
+          aria-selected={activeAnalyticsTab === tab.key}
+          aria-controls={`analytics-panel-${tab.key}`}
+          tabindex={activeAnalyticsTab === tab.key ? 0 : -1}
+          title={tab.description}
+          bind:this={analyticsTabEls[index]}
+          on:click={() => setAnalyticsTab(tab.key)}
+          on:keydown={(event) => onAnalyticsTabKey(event, index)}
+          class={`min-h-10 shrink-0 whitespace-nowrap rounded-lg px-3.5 text-[14px] transition-colors duration-200 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-goldfinch-gold ${activeAnalyticsTab === tab.key ? 'bg-ink/[0.07] font-medium text-heading' : 'text-ink/55 hover:bg-ink/[0.035] hover:text-heading'}`}
+        >{tab.label}</button>
+      {/each}
     </div>
   </div>
 
@@ -688,11 +678,11 @@
   {#if loading}
     <!-- full-page skeleton -->
     <div class="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
-      {#each Array(7) as _, i}<div class={`h-32 animate-pulse rounded-none border border-ink/10 bg-surface/70 ${i === 6 ? 'sm:col-span-2' : ''}`}></div>{/each}
+      {#each Array(7) as _, i}<div class={`h-32 animate-pulse rounded-2xl bg-surface/70 ${i === 6 ? 'sm:col-span-2' : ''}`}></div>{/each}
     </div>
     <div class="grid gap-6 xl:grid-cols-[1.3fr_0.7fr]">
-      <div class="h-72 animate-pulse rounded-none border border-ink/10 bg-surface/70"></div>
-      <div class="h-72 animate-pulse rounded-none border border-ink/10 bg-surface/70"></div>
+      <div class="h-72 animate-pulse rounded-2xl bg-surface/70"></div>
+      <div class="h-72 animate-pulse rounded-2xl bg-surface/70"></div>
     </div>
   {:else if !overview}
     <AnalyticsEmpty icon={BarChart3} title="Couldn't load analytics" minHeight={260}
@@ -707,24 +697,24 @@
           {@const m = c.series.length ? momentum(c.series) : null}
           <button
             type="button"
-            class="group min-w-0 rounded-2xl border border-ink/10 bg-surface p-3.5 text-left shadow-card transition hover:-translate-y-0.5 hover:border-goldfinch-gold/40 hover:shadow-[0_16px_40px_-18px_rgba(28,26,22,0.35)] sm:p-5"
+            class="group min-w-0 rounded-2xl bg-ink/[0.035] p-3.5 text-left transition sm:p-5 hover:bg-ink/[0.06]"
             on:click={() => scrollTo(c.anchor)}
           >
             <div class="flex items-start justify-between">
-              <span class="grid h-9 w-9 place-items-center rounded-xl bg-forest/10 text-forest ring-1 ring-ink/5 dark:text-goldfinch-gold sm:h-11 sm:w-11 sm:rounded-2xl"><Icon size={17} /></span>
+              <span class="inline-flex text-ink/40" aria-hidden="true"><Icon size={18} /></span>
               {#if m}
-                <span title="Recent whole days compared with the earlier part of this period" class={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-1 text-[10px] font-bold ${m.pct >= 0 ? 'bg-emerald-500/[0.12] text-emerald-600' : 'bg-red-500/[0.12] text-red-600'}`}>
+                <span title="Recent whole days compared with the earlier part of this period" class={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-1 text-[10px] font-medium ${m.pct >= 0 ? 'bg-emerald-500/[0.12] text-emerald-600' : 'bg-red-500/[0.12] text-red-600'}`}>
                   {#if m.pct >= 0}<ArrowUpRight size={12} />{:else}<ArrowDownRight size={12} />{/if}<span class="hidden sm:inline">Pace </span>{Math.abs(m.pct)}%
                 </span>
               {/if}
             </div>
-            <p class="mt-3 text-2xl font-bold text-ink sm:mt-4 sm:text-3xl">
+            <p class="mt-3 text-2xl font-normal tabular-nums text-heading sm:mt-4 sm:text-3xl">
               {#if typeof c.value === 'number'}<Counter value={c.value} suffix={c.suffix} decimals={c.suffix === '%' ? 1 : 0} />
               {:else}<span class="text-ink/30" title="Not comparable">—</span>{/if}
             </p>
             <div class="mt-1 flex min-w-0 items-end justify-between gap-2">
               <div class="min-w-0">
-                <p class="flex flex-wrap items-center gap-1 text-[12px] font-semibold text-ink/70 sm:gap-1.5 sm:text-sm">{c.label} <SourceBadge source="makutano" /></p>
+                <p class="flex flex-wrap items-center gap-1 text-[12px] font-medium text-ink/70 sm:gap-1.5 sm:text-sm">{c.label} <SourceBadge source="makutano" /></p>
                 <p class="mt-0.5 line-clamp-2 text-[11px] leading-4 text-ink/50 sm:text-xs" title={c.helper}>{c.helper}</p>
               </div>
               {#if c.series.length}<span class="hidden shrink-0 text-forest/70 sm:block"><Sparkline data={c.series} color="#4A3728" /></span>{/if}
@@ -736,45 +726,41 @@
 
     <!-- ══ Website Intelligence — deterministic health, behaviour & priorities (real-only) ══ -->
     {#if activeAnalyticsTab === 'health' || activeAnalyticsTab === 'experience'}
-    <section id={activeAnalyticsTab === 'health' ? 'sec-ux' : 'sec-experience'} class="scroll-mt-24 overflow-hidden rounded-none border border-ink/10 bg-surface shadow-card" in:fly={panelEnter()} out:fly={panelExit()}>
-      <!-- header: neutral branding · connection summary · quick actions -->
-      <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-br from-deep-green to-forest p-5 text-white">
-        <div class="flex items-center gap-3">
-          <span class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white/[0.12] text-goldfinch-gold ring-1 ring-white/15"><ShieldCheck size={20} /></span>
-          <div>
-            <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-goldfinch-gold">Website Intelligence</p>
-            <h3 class="font-serif text-xl font-light leading-tight">{activeAnalyticsTab === 'health' ? 'Health, priorities & what to fix next' : 'Visitor behaviour & experience signals'}</h3>
-          </div>
+    <section id={activeAnalyticsTab === 'health' ? 'sec-ux' : 'sec-experience'} class="scroll-mt-24" in:fly={panelEnter()} out:fly={panelExit()}>
+      <!-- title · connection summary · quick actions -->
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div class="min-w-0">
+          <h3 class="text-xl font-medium leading-tight text-heading">{activeAnalyticsTab === 'health' ? 'Health, priorities and what to fix next' : 'Visitor behaviour and experience'}</h3>
+          <p class="mt-1 flex items-center gap-2 text-[13px] text-ink/55">
+            <span class={`h-2 w-2 rounded-full ${connectedCount > 0 ? 'bg-emerald-500' : 'bg-ink/25'}`} aria-hidden="true"></span>{connectedCount} of {hubSources.length} sources connected
+          </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-bold ring-1 ring-white/15">
-            <span class="h-2 w-2 rounded-full bg-emerald-400"></span> {connectedCount}/{hubSources.length} sources live
-          </span>
-          <button type="button" on:click={() => loadIntel(true)} disabled={intelLoading} class="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.12] px-3 py-1.5 text-xs font-bold ring-1 ring-white/15 transition hover:bg-white/20 disabled:opacity-50" aria-label="Refresh website intelligence">
-            <RefreshCw size={14} class={intelLoading ? 'animate-spin' : ''} /> Refresh
+          <button type="button" on:click={() => loadIntel(true)} disabled={intelLoading} class="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-ink/[0.05] px-3 text-[13px] text-ink/70 transition hover:bg-ink/[0.08] hover:text-heading focus:outline-none focus-visible:ring-2 focus-visible:ring-goldfinch-gold disabled:opacity-50" aria-label="Refresh website intelligence">
+            <RefreshCw size={14} class={intelLoading ? 'animate-spin' : ''} aria-hidden="true" /> Refresh
           </button>
-          <button type="button" on:click={exportCsv} class="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.12] px-3 py-1.5 text-xs font-bold ring-1 ring-white/15 transition hover:bg-white/20" aria-label="Export CSV">
-            <Download size={14} /> CSV
+          <button type="button" on:click={exportCsv} class="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-ink/[0.05] px-3 text-[13px] text-ink/70 transition hover:bg-ink/[0.08] hover:text-heading focus:outline-none focus-visible:ring-2 focus-visible:ring-goldfinch-gold" aria-label="Export CSV">
+            <Download size={14} aria-hidden="true" /> CSV
           </button>
-          <button type="button" on:click={copyLink} class="inline-flex items-center gap-1.5 rounded-lg bg-white/[0.12] px-3 py-1.5 text-xs font-bold ring-1 ring-white/15 transition hover:bg-white/20" aria-label="Copy dashboard link">
-            {#if copied}<Check size={14} /> Copied{:else}<Link2 size={14} /> Copy link{/if}
+          <button type="button" on:click={copyLink} class="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-ink/[0.05] px-3 text-[13px] text-ink/70 transition hover:bg-ink/[0.08] hover:text-heading focus:outline-none focus-visible:ring-2 focus-visible:ring-goldfinch-gold" aria-label="Copy dashboard link">
+            {#if copied}<Check size={14} aria-hidden="true" /> Copied{:else}<Link2 size={14} aria-hidden="true" /> Copy link{/if}
           </button>
-          <a class="inline-flex items-center gap-1.5 rounded-lg bg-goldfinch-gold px-3 py-1.5 text-xs font-bold text-deep-green transition hover:brightness-105" href={clarityUrl} target="_blank" rel="noopener noreferrer">
-            Open Clarity <ExternalLink size={13} />
+          <a class="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-heading px-3 text-[13px] font-medium text-surface transition hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-goldfinch-gold" href={clarityUrl} target="_blank" rel="noopener noreferrer">
+            Open Clarity <ExternalLink size={13} aria-hidden="true" />
           </a>
         </div>
       </div>
 
-      <div class="grid gap-5 p-5">
+      <div class="mt-6 grid gap-8">
         {#if activeAnalyticsTab === 'health'}
-        <div class="grid min-w-0 gap-5" in:fly={panelEnter()} out:fly={panelExit()}>
+        <div class="grid min-w-0 gap-8" in:fly={panelEnter()} out:fly={panelExit()}>
         <!-- connection panel -->
         <div class="grid gap-2.5 lg:grid-cols-2">
           {#each hubSources as s}
-            <div class="flex items-center gap-2.5 rounded-xl border border-ink/[0.07] bg-sand/20 px-3.5 py-2.5">
-              <span class={`h-2.5 w-2.5 shrink-0 rounded-full ${s.failing ? 'bg-amber-500 ring-4 ring-amber-500/15' : s.connected ? 'bg-emerald-500 ring-4 ring-emerald-500/15' : 'bg-ink/20'}`}></span>
+            <div class="flex items-center gap-2.5 rounded-xl bg-ink/[0.035] px-3.5 py-2.5">
+              <span class={`h-2.5 w-2.5 shrink-0 rounded-full ${s.failing ? 'bg-amber-500 ' : s.connected ? 'bg-emerald-500 ' : 'bg-ink/20'}`}></span>
               <div class="min-w-0">
-                <p class="truncate text-[13px] font-bold text-ink/80">{s.label}</p>
+                <p class="truncate text-[13px] font-medium text-ink/80">{s.label}</p>
                 <p class={`text-[11px] leading-4 [overflow-wrap:anywhere] ${s.failing ? 'text-amber-700 dark:text-amber-400' : 'text-ink/45'}`}>{s.note}</p>
               </div>
             </div>
@@ -782,33 +768,33 @@
         </div>
 
         <!-- Website Health + category scores (derived from real analytics) -->
-        <div class={`grid gap-4 rounded-2xl border border-ink/10 bg-gradient-to-br from-sand/35 to-surface p-5 transition-opacity lg:grid-cols-[auto_1fr] lg:items-center ${intelLoading && intelShown ? 'opacity-60' : ''}`} aria-busy={intelLoading}>
+        <div class={`grid gap-4 rounded-2xl bg-ink/[0.035] p-5 sm:p-6 transition-opacity lg:grid-cols-[auto_1fr] lg:items-center ${intelLoading && intelShown ? 'opacity-60' : ''}`} aria-busy={intelLoading}>
           <div class="flex items-center gap-4">
             <ScoreRing score={intelShown?.health.score ?? null} label={intelShown?.health.status ?? ''} size={128} />
             <div>
-              <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-ink/40">Website Health</p>
+              <p class="text-xs font-medium text-ink/40">Website Health</p>
               {#if intelShown}
-                <p class={`text-2xl font-extrabold ${healthStatusColor}`}>{intelShown.health.status}</p>
-                <p class={`mt-1 flex items-center gap-1.5 text-[12px] font-semibold ${intelShown.health.criticalCount > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
+                <p class={`text-2xl font-medium ${healthStatusColor}`}>{intelShown.health.status}</p>
+                <p class={`mt-1 flex items-center gap-1.5 text-[12px] font-medium ${intelShown.health.criticalCount > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
                   {#if intelShown.health.criticalCount > 0}<AlertTriangle size={13} /> {intelShown.health.criticalCount} critical issue{intelShown.health.criticalCount === 1 ? '' : 's'}{:else}<CheckCircle2 size={13} /> No critical issues{/if}
                 </p>
               {:else if intelLoading}
                 <div class="mt-1 h-7 w-24 animate-pulse rounded-md bg-ink/[0.06]"></div>
                 <div class="mt-2 h-3 w-28 animate-pulse rounded bg-ink/[0.05]"></div>
               {:else}
-                <p class={`text-2xl font-extrabold ${healthStatusColor}`}>N/A</p>
+                <p class={`text-2xl font-medium ${healthStatusColor}`}>N/A</p>
               {/if}
-              <p class="mt-1 text-[10px] uppercase tracking-wide text-ink/35">Derived from website analytics</p>
+              <p class="mt-1 text-xs text-ink/35">Derived from website analytics</p>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {#if !intelShown && intelLoading}
-              {#each Array(4) as _}<div class="h-[132px] animate-pulse rounded-xl border border-ink/[0.07] bg-surface"></div>{/each}
+              {#each Array(4) as _}<div class="h-[132px] animate-pulse rounded-xl bg-ink/[0.035]"></div>{/each}
             {/if}
             {#each categoryScores as cat (cat.key)}
-              <div class="flex flex-col items-center rounded-xl border border-ink/[0.07] bg-surface p-3 text-center">
+              <div class="flex flex-col items-center rounded-xl bg-surface p-3 text-center">
                 <ScoreRing score={cat.score} size={68} stroke={7} />
-                <p class="mt-1.5 text-[12px] font-bold text-ink/75">{cat.label}</p>
+                <p class="mt-1.5 text-[12px] font-medium text-ink/75">{cat.label}</p>
                 <p class="mt-0.5 line-clamp-2 text-[10px] leading-3 text-ink/40 [overflow-wrap:anywhere]" title={cat.reason}>{cat.reason}</p>
               </div>
             {/each}
@@ -819,7 +805,7 @@
              10 cards: 2 columns, then 5 at xl, so every row fills. -->
         <div>
           <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-ink/40">Executive summary · {intelShown?.range.label ?? rangeLabel} vs previous period</p>
+            <p class="text-xs font-medium text-ink/40">Executive summary · {intelShown?.range.label ?? rangeLabel} vs previous period</p>
             {#if lastUpdatedLabel}<span class="text-[11px] text-ink/40">{lastUpdatedLabel}</span>{/if}
           </div>
           {#if intelShown}
@@ -843,7 +829,7 @@
               {/each}
             </div>
           {:else}
-            <p class="rounded-xl border border-dashed border-ink/[0.12] bg-sand/20 px-4 py-3 text-[13px] text-ink/60">The summary didn't come back this time — use Refresh above to try again. The figures further down are unaffected.</p>
+            <p class="rounded-xl bg-ink/[0.035] px-4 py-3 text-[13px] text-ink/60">The summary didn't come back this time — use Refresh above to try again. The figures further down are unaffected.</p>
           {/if}
           {#if intelShown && automatedExcluded > 0}
             <p class="mt-2.5 flex min-w-0 items-start gap-1.5 text-[11px] leading-5 text-ink/50 [overflow-wrap:anywhere]" title="A network that opens more than 10 sessions in one day (UTC) is counted as automated; its visits that day are left out of visitors, page views, interactions and WhatsApp clicks. Enquiries are never left out.">
@@ -854,15 +840,15 @@
           {#if intelShown && (intelShown.executive.biggestDropOff || intelShown.executive.topIssue)}
             <div class={`mt-3 grid gap-3 transition-opacity lg:grid-cols-2 ${intelLoading ? 'opacity-60' : ''}`}>
               {#if intelShown.executive.biggestDropOff}
-                <div class="flex items-center gap-2.5 rounded-xl border border-amber-300/60 bg-amber-50/40 px-4 py-3">
+                <div class="flex items-center gap-2.5 rounded-xl bg-amber-50/40 px-4 py-3">
                   <ArrowDownRight size={18} class="shrink-0 text-amber-600" />
-                  <div class="min-w-0"><p class="text-[10px] font-bold uppercase tracking-wide text-amber-700/80">Biggest drop-off</p><p class="text-[13px] font-bold text-ink/80 [overflow-wrap:anywhere]">{intelShown.executive.biggestDropOff}</p></div>
+                  <div class="min-w-0"><p class="text-xs font-medium text-amber-700/80">Biggest drop-off</p><p class="text-[13px] font-medium text-ink/80 [overflow-wrap:anywhere]">{intelShown.executive.biggestDropOff}</p></div>
                 </div>
               {/if}
               {#if intelShown.executive.topIssue}
-                <div class="flex items-center gap-2.5 rounded-xl border border-red-300/60 bg-red-50/40 px-4 py-3">
+                <div class="flex items-center gap-2.5 rounded-xl bg-red-50/40 px-4 py-3">
                   <AlertTriangle size={18} class="shrink-0 text-red-500" />
-                  <div class="min-w-0"><p class="text-[10px] font-bold uppercase tracking-wide text-red-700/80">Most important issue</p><p class="text-[13px] font-bold text-ink/80 [overflow-wrap:anywhere]">{intelShown.executive.topIssue}</p></div>
+                  <div class="min-w-0"><p class="text-xs font-medium text-red-700/80">Most important issue</p><p class="text-[13px] font-medium text-ink/80 [overflow-wrap:anywhere]">{intelShown.executive.topIssue}</p></div>
                 </div>
               {/if}
             </div>
@@ -872,21 +858,21 @@
         <!-- Alerts — rule-based on real conditions -->
         {#if alerts.length}
           <div class={`transition-opacity ${intelLoading ? 'opacity-60' : ''}`}>
-            <p class="mb-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-ink/40">Alerts · {alerts.length}</p>
+            <p class="mb-2.5 text-xs font-medium text-ink/40">Alerts · {alerts.length}</p>
             <div class="grid gap-2">
               {#each alerts as a (a.id)}
                 {@const st = ALERT_STYLE[a.severity]}
-                <div class={`flex items-start gap-3 rounded-xl border px-4 py-3 ${st.cls}`}>
+                <div class={`flex items-start gap-3 rounded-xl px-4 py-3 ${st.cls}`}>
                   <svelte:component this={st.icon} size={16} class={`mt-0.5 shrink-0 ${st.text}`} />
                   <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2">
-                      <p class="text-[13px] font-bold text-ink/85">{a.title}</p>
-                      <span class="rounded-full bg-ink/[0.05] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-ink/50">{a.category}</span>
-                      {#if a.metric}<span class={`text-[11px] font-bold ${st.text}`}>{a.metric}</span>{/if}
+                      <p class="text-[13px] font-medium text-ink/85">{a.title}</p>
+                      <span class="rounded-full bg-ink/[0.05] px-2 py-0.5 text-xs font-medium text-ink/50">{a.category}</span>
+                      {#if a.metric}<span class={`text-[11px] font-medium ${st.text}`}>{a.metric}</span>{/if}
                     </div>
                     <p class="mt-0.5 text-[12px] leading-5 text-ink/60 [overflow-wrap:anywhere]">{a.detail}</p>
                   </div>
-                  {#if a.deepLink}<a class="shrink-0 text-[11px] font-bold text-forest hover:underline" href={clarityLink(a.deepLink)} target="_blank" rel="noopener noreferrer">View →</a>{/if}
+                  {#if a.deepLink}<a class="shrink-0 text-[11px] font-medium text-forest hover:underline" href={clarityLink(a.deepLink)} target="_blank" rel="noopener noreferrer">View →</a>{/if}
                 </div>
               {/each}
             </div>
@@ -896,27 +882,27 @@
         <!-- Recommended action plan — deterministic, priority-ordered -->
         {#if intelShown?.actions.length}
           <div class={`transition-opacity ${intelLoading ? 'opacity-60' : ''}`}>
-            <p class="mb-2.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-ink/40"><ListChecks size={13} /> Recommended action plan · priority order</p>
+            <p class="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-ink/40"><ListChecks size={13} /> Recommended action plan · priority order</p>
             <div class="grid gap-2.5">
               {#each intelShown.actions as a, i (a.id)}
                 {@const p = PRIO_STYLE[a.priority]}
-                <div class="relative flex gap-3 overflow-hidden rounded-2xl border border-ink/10 bg-surface p-4 shadow-[0_1px_2px_rgba(28,26,22,0.04)]">
+                <div class="relative flex gap-3 overflow-hidden rounded-2xl bg-ink/[0.035] p-4 ">
                   <span class={`absolute inset-y-0 left-0 w-1 ${p.bar}`} aria-hidden="true"></span>
-                  <span class="ml-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink/[0.05] text-[13px] font-extrabold text-ink/60">{i + 1}</span>
+                  <span class="ml-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink/[0.05] text-[13px] font-medium text-ink/60">{i + 1}</span>
                   <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-2">
-                      <span class={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${p.cls}`}>{p.label}</span>
-                      <span class="rounded-full bg-ink/[0.05] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-ink/50">{a.category}</span>
-                      <span class="text-[11px] font-bold text-ink/45">{a.supportingMetric}</span>
+                      <span class={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${p.cls}`}>{p.label}</span>
+                      <span class="rounded-full bg-ink/[0.05] px-2 py-0.5 text-xs font-medium text-ink/50">{a.category}</span>
+                      <span class="text-[11px] font-medium text-ink/45">{a.supportingMetric}</span>
                     </div>
-                    <p class="mt-1 text-[14px] font-bold text-heading">{a.issue}</p>
-                    <p class="mt-0.5 text-[12px] leading-5 text-ink/60"><span class="font-semibold text-ink/70">Why:</span> {a.why}</p>
-                    <p class="mt-0.5 text-[12px] leading-5 text-ink/60"><span class="font-semibold text-ink/70">Fix:</span> {a.fix}</p>
+                    <p class="mt-1 text-[14px] font-medium text-heading">{a.issue}</p>
+                    <p class="mt-0.5 text-[12px] leading-5 text-ink/60"><span class="font-medium text-ink/70">Why:</span> {a.why}</p>
+                    <p class="mt-0.5 text-[12px] leading-5 text-ink/60"><span class="font-medium text-ink/70">Fix:</span> {a.fix}</p>
                     <div class="mt-2 flex flex-wrap items-center gap-2">
-                      <span class="inline-flex items-center gap-1 rounded-lg bg-emerald-500/[0.08] px-2 py-1 text-[11px] font-bold text-emerald-700"><TrendingUp size={12} /> {a.expectedOutcome}</span>
-                      <span class="inline-flex items-center gap-1 rounded-lg bg-sand/50 px-2 py-1 text-[11px] font-semibold text-ink/65">Effort: {a.effort}</span>
-                      <span class="inline-flex items-center gap-1 rounded-lg bg-sand/50 px-2 py-1 text-[11px] font-semibold text-ink/65">Confidence: {a.confidence}</span>
-                      {#if a.deepLink}<a class="ml-auto text-[11px] font-bold text-forest hover:underline" href={clarityLink(a.deepLink)} target="_blank" rel="noopener noreferrer">View supporting data →</a>{/if}
+                      <span class="inline-flex items-center gap-1 rounded-lg bg-emerald-500/[0.08] px-2 py-1 text-[11px] font-medium text-emerald-700"><TrendingUp size={12} /> {a.expectedOutcome}</span>
+                      <span class="inline-flex items-center gap-1 rounded-lg bg-sand/50 px-2 py-1 text-[11px] font-medium text-ink/65">Effort: {a.effort}</span>
+                      <span class="inline-flex items-center gap-1 rounded-lg bg-sand/50 px-2 py-1 text-[11px] font-medium text-ink/65">Confidence: {a.confidence}</span>
+                      {#if a.deepLink}<a class="ml-auto text-[11px] font-medium text-forest hover:underline" href={clarityLink(a.deepLink)} target="_blank" rel="noopener noreferrer">View supporting data →</a>{/if}
                     </div>
                   </div>
                 </div>
@@ -924,7 +910,7 @@
             </div>
           </div>
         {:else if intelShown && !intelLoading}
-          <div class="flex items-center gap-2.5 rounded-xl border border-emerald-300/50 bg-emerald-50/40 px-4 py-3">
+          <div class="flex items-center gap-2.5 rounded-xl bg-emerald-50/40 px-4 py-3">
             <CheckCircle2 size={18} class="shrink-0 text-emerald-600" />
             <p class="text-[13px] text-ink/70">No priority issues detected in this period. Keep an eye on the alerts above as traffic grows.</p>
           </div>
@@ -932,10 +918,10 @@
 
         </div>
         {:else}
-        <div class="grid min-w-0 gap-5" in:fly={panelEnter()} out:fly={panelExit()}>
+        <div class="grid min-w-0 gap-8" in:fly={panelEnter()} out:fly={panelExit()}>
         <!-- UX friction signals (Clarity) -->
         <div>
-          <p class="mb-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-ink/40">UX friction signals · Microsoft Clarity{#if cCfg && clarity?.windowDays} · last {clarity.windowDays} days{/if}</p>
+          <p class="mb-2.5 text-xs font-medium text-ink/40">UX friction signals · Microsoft Clarity{#if cCfg && clarity?.windowDays} · last {clarity.windowDays} days{/if}</p>
           <div class="grid gap-3 lg:grid-cols-2 xl:grid-cols-4">
             {#each clarityMetrics as m (m.key)}
               <MetricCard
@@ -957,15 +943,15 @@
         <!-- Event timeline — real detected changes only -->
         {#if intelShown?.timeline.length}
           <div class={`transition-opacity ${intelLoading ? 'opacity-60' : ''}`}>
-            <p class="mb-3 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-ink/40"><History size={13} /> Event timeline · detected changes</p>
-            <div class="ml-2 grid gap-4 border-l border-ink/10 pl-5">
+            <p class="mb-3 flex items-center gap-1.5 text-xs font-medium text-ink/40"><History size={13} /> Event timeline · detected changes</p>
+            <div class="ml-2 grid gap-4 pl-5">
               {#each intelShown.timeline as ev (ev.date + ev.label)}
                 <div class="relative">
-                  <span class={`absolute -left-[27px] top-0.5 grid h-4 w-4 place-items-center rounded-full ring-4 ring-surface ${ev.direction === 'up' ? 'bg-emerald-500' : ev.direction === 'down' ? 'bg-red-500' : 'bg-ink/30'}`}>
+                  <span class={`absolute -left-[27px] top-0.5 grid h-4 w-4 place-items-center rounded-full ring-surface ${ev.direction === 'up' ? 'bg-emerald-500' : ev.direction === 'down' ? 'bg-red-500' : 'bg-ink/30'}`}>
                     <svelte:component this={ev.direction === 'up' ? ArrowUpRight : ev.direction === 'down' ? ArrowDownRight : ArrowRight} size={10} class="text-white" strokeWidth={3} />
                   </span>
-                  <p class="text-[10px] font-bold uppercase tracking-wide text-ink/40">{ev.when}</p>
-                  <p class="text-[13px] font-bold text-ink/80">{ev.label}</p>
+                  <p class="text-xs font-medium text-ink/40">{ev.when}</p>
+                  <p class="text-[13px] font-medium text-ink/80">{ev.label}</p>
                   <p class="text-[11px] text-ink/50">{ev.detail}</p>
                 </div>
               {/each}
@@ -975,7 +961,7 @@
 
         <!-- deep-link launchers — recordings & heatmaps live in Clarity, never rebuilt -->
         <div>
-          <p class="mb-2.5 text-[11px] font-bold uppercase tracking-[0.16em] text-ink/40">
+          <p class="mb-2.5 text-xs font-medium text-ink/40">
             Explore in Microsoft Clarity <span class="font-medium normal-case tracking-normal text-ink/30">— recordings &amp; heatmaps open in Clarity</span>
           </p>
           <div class="grid gap-3 lg:grid-cols-2 xl:grid-cols-4">
@@ -999,15 +985,14 @@
 
     <!-- ── Conversion — interactive funnel with a single auto-flagged bottleneck. -->
     {#if activeAnalyticsTab === 'conversion' && funnel}
-      <div id="sec-funnel" class="scroll-mt-24 rounded-none border border-ink/10 bg-surface p-5 shadow-card" in:fly={panelEnter()} out:fly={panelExit()}>
+      <div id="sec-funnel" class="scroll-mt-24 rounded-2xl bg-ink/[0.035] p-5 " in:fly={panelEnter()} out:fly={panelExit()}>
         <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-forest/70">Conversion funnel</p>
-            <h3 class="mt-1 text-xl font-bold text-ink">Visitor → Booked</h3>
+            <h3 class="text-lg font-medium text-heading">Visitor → Booked</h3>
             <p class="mt-1 text-xs text-ink/50">Visitors, tour views and form opens: distinct visitors, in-house tracker (automated left out) · enquiries and their status: booking records</p>
           </div>
           {#if bottleneck}
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/[0.12] px-3 py-1 text-xs font-bold text-amber-600">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/[0.12] px-3 py-1 text-xs font-medium text-amber-600">
               <AlertTriangle size={13} /> Bottleneck: {bottleneck.label}
             </span>
           {/if}
@@ -1017,32 +1002,32 @@
           {#each funnelSteps as step, i}
             <button
               type="button"
-              class={`rounded-xl border p-3 text-center transition ${activeStep === i ? 'border-forest bg-forest/[0.06]' : step.key === bottleneck?.key ? 'border-amber-400/60 bg-amber-50/40' : 'border-ink/10 bg-sand/25 hover:border-goldfinch-gold/40'}`}
+              class={`rounded-xl p-3 text-center transition ${activeStep === i ? ' bg-forest/[0.06]' : step.key === bottleneck?.key ? ' bg-amber-50/40' : ' bg-ink/[0.035] '} hover:bg-ink/[0.06]`}
               on:click={() => (activeStep = activeStep === i ? -1 : i)}
             >
               {#if step.rate != null}
-                <p class="text-2xl font-extrabold text-heading">{step.rate}%</p>
+                <p class="text-2xl font-normal tabular-nums text-heading">{step.rate}%</p>
               {:else}
-                <p class="text-2xl font-extrabold text-ink/30" aria-hidden="true">—</p>
+                <p class="text-2xl font-medium text-ink/30" aria-hidden="true">—</p>
               {/if}
-              <p class="mt-0.5 text-[11px] font-semibold text-ink/55">{step.label}</p>
+              <p class="mt-0.5 text-[11px] font-medium text-ink/55">{step.label}</p>
               <p class="mt-0.5 text-[10px] text-ink/40">{step.rate != null ? `${step.fromValue.toLocaleString()} → ${step.toValue.toLocaleString()}` : 'not comparable'}</p>
             </button>
           {/each}
         </div>
         {#if activeStep >= 0 && funnelSteps[activeStep]}
           {@const st = funnelSteps[activeStep]}
-          <div class="mt-3 flex gap-3 rounded-xl border border-ink/[0.07] bg-sand/25 p-4">
-            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-goldfinch-gold/15 text-clay"><Lightbulb size={17} /></span>
+          <div class="mt-3 flex gap-3 rounded-xl bg-surface p-4">
+            <span class="inline-flex shrink-0 pt-0.5 text-clay" aria-hidden="true"><Lightbulb size={17} /></span>
             <div>
               {#if st.rate != null}
-                <p class="text-sm font-bold text-ink">{st.dropoff}% drop off at “{st.label}”</p>
+                <p class="text-sm font-medium text-ink">{st.dropoff}% drop off at “{st.label}”</p>
                 <p class="mt-0.5 text-xs leading-5 text-ink/60">{st.fromValue.toLocaleString()} at “{st.fromLabel}” → {st.toValue.toLocaleString()} at “{st.toLabel}”. {st.tip}</p>
               {:else if st.fromValue === 0}
-                <p class="text-sm font-bold text-ink">Not comparable at “{st.label}”</p>
+                <p class="text-sm font-medium text-ink">Not comparable at “{st.label}”</p>
                 <p class="mt-0.5 text-xs leading-5 text-ink/60">Nothing was counted at “{st.fromLabel}” in this range, so there is no drop to work out.</p>
               {:else}
-                <p class="text-sm font-bold text-ink">Not comparable at “{st.label}”</p>
+                <p class="text-sm font-medium text-ink">Not comparable at “{st.label}”</p>
                 <p class="mt-0.5 text-xs leading-5 text-ink/60">{st.toValue.toLocaleString()} reached “{st.toLabel}” but {st.fromValue.toLocaleString()} were counted at “{st.fromLabel}” — the later step is larger, so no drop can be worked out for it.</p>
               {/if}
             </div>
@@ -1056,14 +1041,13 @@
     {#if activeAnalyticsTab === 'traffic'}
     <!-- ── GA4 traffic quality ──────────────────────────────────────────── -->
     {#if ga4}
-      <div id="sec-traffic" class="scroll-mt-24 rounded-none border border-ink/10 bg-surface p-5 shadow-card" in:fly={panelEnter()} out:fly={panelExit()}>
+      <div id="sec-traffic" class="scroll-mt-24 rounded-2xl bg-ink/[0.035] p-5 " in:fly={panelEnter()} out:fly={panelExit()}>
         <div class="mb-4 flex items-center justify-between">
           <div>
-            <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-forest/70">Website traffic · GA4</p>
-            <h3 class="mt-1 text-xl font-bold text-ink">Visitors, sources &amp; quality</h3>
+            <h3 class="text-lg font-medium text-heading">Website traffic (GA4)</h3>
           </div>
           {#if ga4.configured}
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-600">
               <span class="h-2 w-2 rounded-full bg-emerald-500"></span>{ga4.activeUsers} active now
             </span>
           {/if}
@@ -1074,13 +1058,13 @@
             description="Add GA4_PROPERTY_ID, GOOGLE_CLIENT_EMAIL and GOOGLE_PRIVATE_KEY on the backend to unlock visitors, sessions, page views, sources, countries, devices and most-viewed tours. Your lead & funnel analytics above already work without it."
             hint="Open Settings → Integrations to check the connection status." />
         {:else if ga4.error}
-          <p class="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">GA4 error: {ga4.error}</p>
+          <p class="rounded-xl bg-red-50 p-3 text-sm text-red-700">GA4 error: {ga4.error}</p>
         {:else}
           <div class="grid gap-4 lg:grid-cols-4">
             {#each [['Users', ga4.totalUsers], ['Sessions', ga4.sessions], ['Page views', ga4.pageViews], ['Active now', ga4.activeUsers]] as [label, value]}
-              <div class="rounded-xl border border-ink/10 bg-sand/25 p-4">
-                <p class="text-2xl font-extrabold text-ink"><Counter value={Number(value)} /></p>
-                <p class="mt-0.5 text-xs font-semibold text-ink/55">{label}</p>
+              <div class="rounded-xl bg-surface p-4">
+                <p class="text-2xl font-normal tabular-nums text-heading"><Counter value={Number(value)} /></p>
+                <p class="mt-0.5 text-xs font-medium text-ink/55">{label}</p>
               </div>
             {/each}
           </div>
@@ -1088,17 +1072,17 @@
             <div class="mt-4 grid gap-5 lg:grid-cols-2 xl:grid-cols-4">
               {#each ga4ListBlocks as block}
                 <div>
-                  <p class="text-xs font-bold text-ink/70">{block.title}</p>
+                  <p class="text-xs font-medium text-ink/70">{block.title}</p>
                   {#if block.list.rows.length}
                     <div class="mt-2 grid gap-2">
                       {#each block.list.rows as row}
                         <div>
                           <div class="flex items-center justify-between text-[11px]">
-                            <span class="truncate font-semibold text-ink/70" title={row.label}>{row.label}</span>
-                            <span class="font-bold text-ink/50">{row.value}</span>
+                            <span class="truncate font-medium text-ink/70" title={row.label}>{row.label}</span>
+                            <span class="font-medium text-ink/50">{row.value}</span>
                           </div>
                           <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-sand/50">
-                            <div class="h-full rounded-full bg-gradient-to-r from-forest to-goldfinch-gold" style={`width: ${(row.value / block.list.max) * 100}%`}></div>
+                            <div class="h-full rounded-full bg-heading dark:bg-goldfinch-gold" style={`width: ${(row.value / block.list.max) * 100}%`}></div>
                           </div>
                         </div>
                       {/each}
@@ -1113,14 +1097,14 @@
               <div class="mt-5 grid gap-5 lg:grid-cols-2">
                 {#each [{ t: 'Most viewed tours', d: topTourPages, i: Trophy }, { t: 'Most viewed destinations', d: topDestPages, i: MapPin }] as blk}
                   {@const BI = blk.i}
-                  <div class="rounded-xl border border-ink/[0.07] bg-sand/20 p-4">
-                    <p class="flex items-center gap-1.5 text-xs font-bold text-ink/70"><BI size={14} /> {blk.t}</p>
+                  <div class="rounded-xl bg-surface p-4">
+                    <p class="flex items-center gap-1.5 text-xs font-medium text-ink/70"><BI size={14} /> {blk.t}</p>
                     {#if blk.d.rows.length}
                       <div class="mt-2 grid gap-2">
                         {#each blk.d.rows as row}
                           <div class="flex items-center justify-between text-[11px]">
-                            <span class="truncate font-semibold text-ink/70" title={row.label}>{row.label}</span>
-                            <span class="font-bold text-ink/50">{row.value}</span>
+                            <span class="truncate font-medium text-ink/70" title={row.label}>{row.label}</span>
+                            <span class="font-medium text-ink/50">{row.value}</span>
                           </div>
                         {/each}
                       </div>
@@ -1141,9 +1125,8 @@
     {#if activeAnalyticsTab === 'leads'}
     <!-- ── leads over time + source ─────────────────────────────────────── -->
     <div id="sec-leads" class="grid scroll-mt-24 gap-6 xl:grid-cols-[1.3fr_0.7fr]" in:fly={panelEnter()} out:fly={panelExit()}>
-      <div class="rounded-none border border-ink/10 bg-surface p-5 shadow-card" in:fly={panelEnter()} out:fly={panelExit()}>
-        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-forest/70">Leads over time</p>
-        <h3 class="mt-1 text-xl font-bold text-ink">Leads by day</h3>
+      <div class="rounded-2xl bg-ink/[0.035] p-5 " in:fly={panelEnter()} out:fly={panelExit()}>
+        <h3 class="text-lg font-medium text-heading">Leads by day</h3>
         <div class="mt-3">
           {#if (leads?.leadsByDay ?? []).some((d) => d.value > 0)}<ChartCanvas {...leadsLineCfg} height={280} />
           {:else}<AnalyticsEmpty icon={ClipboardList} title="No leads in this range yet" minHeight={280}
@@ -1151,9 +1134,8 @@
             hint="Run a WhatsApp or Instagram campaign, then check back." />{/if}
         </div>
       </div>
-      <div class="rounded-none border border-ink/10 bg-surface p-5 shadow-card">
-        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-forest/70">Where leads come from</p>
-        <h3 class="mt-1 text-xl font-bold text-ink">Lead source</h3>
+      <div class="rounded-2xl bg-ink/[0.035] p-5 ">
+        <h3 class="text-lg font-medium text-heading">Lead source</h3>
         <div class="mt-3">
           {#if (leads?.bySource ?? []).some((x) => x.value > 0)}<ChartCanvas {...sourceDonutCfg} height={280} />
           {:else}<AnalyticsEmpty icon={Compass} title="No source data yet" minHeight={280}
@@ -1164,16 +1146,15 @@
 
     <!-- ── lead status pipeline ─────────────────────────────────────────── -->
     {#if statusRows.rows.length}
-      <div class="rounded-none border border-ink/10 bg-surface p-5 shadow-card">
-        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-forest/70">Pipeline</p>
-        <h3 class="mt-1 text-xl font-bold text-ink">Lead status</h3>
+      <div class="rounded-2xl bg-ink/[0.035] p-5 ">
+        <h3 class="text-lg font-medium text-heading">Lead status</h3>
         <div class="mt-4 grid gap-3 lg:grid-cols-2 xl:grid-cols-5">
           {#each statusRows.rows as s}
-            <div class="rounded-xl border border-ink/10 bg-sand/25 p-4">
-              <p class="text-2xl font-extrabold text-heading">{s.value}</p>
-              <p class="mt-0.5 text-xs font-semibold capitalize text-ink/60">{s.label.replace(/_/g, ' ')}</p>
+            <div class="rounded-xl bg-surface p-4">
+              <p class="text-2xl font-normal tabular-nums text-heading">{s.value}</p>
+              <p class="mt-0.5 text-xs font-medium capitalize text-ink/60">{s.label.replace(/_/g, ' ')}</p>
               <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-sand/50">
-                <div class="h-full rounded-full bg-gradient-to-r from-forest to-goldfinch-gold" style={`width: ${(s.value / statusRows.max) * 100}%`}></div>
+                <div class="h-full rounded-full bg-heading dark:bg-goldfinch-gold" style={`width: ${(s.value / statusRows.max) * 100}%`}></div>
               </div>
             </div>
           {/each}
@@ -1186,18 +1167,16 @@
     <div class="grid min-w-0 gap-6" in:fly={panelEnter()} out:fly={panelExit()}>
     <!-- ── demand + budget ──────────────────────────────────────────────── -->
     <div class="grid gap-6 xl:grid-cols-2">
-      <div class="rounded-none border border-ink/10 bg-surface p-5 shadow-card">
-        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-forest/70">Demand</p>
-        <h3 class="mt-1 text-xl font-bold text-ink">Most requested destinations</h3>
+      <div class="rounded-2xl bg-ink/[0.035] p-5 ">
+        <h3 class="text-lg font-medium text-heading">Most requested destinations</h3>
         <div class="mt-3">
           {#if (leads?.byDestination ?? []).some((x) => x.label !== 'Not specified' && x.value > 0)}<ChartCanvas {...destBarCfg} height={280} />
           {:else}<AnalyticsEmpty icon={MapPin} title="No destination demand yet" minHeight={280}
             description="When enquiries name a destination, this ranks which parks and regions travellers want most — useful for planning offers and content." />{/if}
         </div>
       </div>
-      <div class="rounded-none border border-ink/10 bg-surface p-5 shadow-card">
-        <p class="text-[11px] font-bold uppercase tracking-[0.18em] text-forest/70">Budget</p>
-        <h3 class="mt-1 text-xl font-bold text-ink">Budget range mix</h3>
+      <div class="rounded-2xl bg-ink/[0.035] p-5 ">
+        <h3 class="text-lg font-medium text-heading">Budget range mix</h3>
         <div class="mt-3">
           {#if (leads?.byBudget ?? []).some((x) => x.value > 0)}<ChartCanvas {...budgetDonutCfg} height={280} />
           {:else}<AnalyticsEmpty icon={Target} title="No budget data yet" minHeight={280}
@@ -1209,18 +1188,18 @@
     <!-- ── ranked lead breakdowns ───────────────────────────────────────── -->
     <div class="grid gap-6 lg:grid-cols-3">
       {#each breakdownBlocks as block}
-        <div class="rounded-none border border-ink/10 bg-surface p-5 shadow-card">
-          <h3 class="text-sm font-bold text-ink">{block.t}</h3>
+        <div class="rounded-2xl bg-ink/[0.035] p-5 ">
+          <h3 class="text-sm font-medium text-ink">{block.t}</h3>
           {#if block.rows.length}
             <div class="mt-3 grid gap-2.5">
               {#each block.rows as row}
                 <div>
                   <div class="flex items-center justify-between text-xs">
-                    <span class="font-semibold text-ink/75">{row.label}</span>
-                    <span class="font-bold text-ink/55">{row.value}</span>
+                    <span class="font-medium text-ink/75">{row.label}</span>
+                    <span class="font-medium text-ink/55">{row.value}</span>
                   </div>
                   <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-sand/50">
-                    <div class="h-full rounded-full bg-gradient-to-r from-forest to-goldfinch-gold" style={`width: ${(row.value / block.max) * 100}%`}></div>
+                    <div class="h-full rounded-full bg-heading dark:bg-goldfinch-gold" style={`width: ${(row.value / block.max) * 100}%`}></div>
                   </div>
                 </div>
               {/each}
@@ -1238,12 +1217,12 @@
     <!-- ── events (business/dev toggle) + devices ───────────────────────── -->
     {#if traffic}
       <div id="sec-events" class="grid scroll-mt-24 gap-6 lg:grid-cols-[0.55fr_0.45fr]" in:fly={panelEnter()} out:fly={panelExit()}>
-        <div class="rounded-none border border-ink/10 bg-surface p-5 shadow-card">
+        <div class="rounded-2xl bg-ink/[0.035] p-5 ">
           <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-ink">Top interactions</h3>
-            <div class="inline-flex rounded-lg border border-ink/10 bg-sand/40 p-0.5 text-[11px] font-bold">
-              <button type="button" class={`rounded-md px-2.5 py-1 transition ${eventView === 'business' ? 'bg-forest text-white' : 'text-ink/55'}`} on:click={() => (eventView = 'business')}>Business</button>
-              <button type="button" class={`rounded-md px-2.5 py-1 transition ${eventView === 'dev' ? 'bg-forest text-white' : 'text-ink/55'}`} on:click={() => (eventView = 'dev')}>Developer</button>
+            <h3 class="text-sm font-medium text-ink">Top interactions</h3>
+            <div class="inline-flex rounded-lg bg-ink/[0.035] p-0.5 text-[11px] font-medium">
+              <button type="button" class={`rounded-md px-2.5 py-1 transition ${eventView === 'business' ? 'bg-heading text-surface' : 'text-ink/55'}`} on:click={() => (eventView = 'business')}>Business</button>
+              <button type="button" class={`rounded-md px-2.5 py-1 transition ${eventView === 'dev' ? 'bg-heading text-surface' : 'text-ink/55'}`} on:click={() => (eventView = 'dev')}>Developer</button>
             </div>
           </div>
           {#if topEventRows.rows.length}
@@ -1251,11 +1230,11 @@
               {#each topEventRows.rows as ev}
                 <div>
                   <div class="flex items-center justify-between text-xs">
-                    <span class={`font-semibold text-ink/75 ${eventView === 'dev' ? 'font-mono' : ''}`}>{eventView === 'dev' ? ev.label : prettyEvent(ev.label)}</span>
-                    <span class="font-bold text-ink/55">{ev.value}</span>
+                    <span class={`font-medium text-ink/75 ${eventView === 'dev' ? 'font-mono' : ''}`}>{eventView === 'dev' ? ev.label : prettyEvent(ev.label)}</span>
+                    <span class="font-medium text-ink/55">{ev.value}</span>
                   </div>
                   <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-sand/50">
-                    <div class="h-full rounded-full bg-gradient-to-r from-forest to-goldfinch-gold" style={`width: ${(ev.value / topEventRows.max) * 100}%`}></div>
+                    <div class="h-full rounded-full bg-heading dark:bg-goldfinch-gold" style={`width: ${(ev.value / topEventRows.max) * 100}%`}></div>
                   </div>
                 </div>
               {/each}
@@ -1266,8 +1245,8 @@
               hint="Interactions start recording the moment someone lands on the site." />
           {/if}
         </div>
-        <div class="rounded-none border border-ink/10 bg-surface p-5 shadow-card">
-          <h3 class="text-sm font-bold text-ink">Devices</h3>
+        <div class="rounded-2xl bg-ink/[0.035] p-5 ">
+          <h3 class="text-sm font-medium text-ink">Devices</h3>
           <div class="mt-3">
             {#if traffic.byDevice.some((x) => x.value > 0)}<ChartCanvas {...deviceDonutCfg} height={200} />
             {:else}<AnalyticsEmpty icon={Users} title="No device data yet" minHeight={200}
