@@ -511,9 +511,10 @@ export const PAGE_GUIDES: Record<string, PageGuide> = {
   },
   '/admin/live-chat': {
     tips: [
-      'Paste the tawk.to widget code. Only its id is kept; the website builds the chat script itself.',
+      'Paste the website code from Chatwoot (Inboxes → Website) or tawk.to. Only its id is kept; the website builds the chat script itself.',
       'For each widget choose the pages, the devices, and whether the bubble sits under or above the WhatsApp button.',
-      'When two widgets match the same page, the higher one in the list shows.'
+      'Keep both a Chatwoot and a tawk.to widget: the "Chat service" switch chooses which one shows on the website. The other waits on standby.',
+      'When two widgets of the chosen service match the same page, the higher one in the list shows.'
     ]
   },
   '/admin/audit-logs': { title: 'Audit Logs', intro: 'Who changed what across content, users, settings, media and bookings, with the before and after.' },

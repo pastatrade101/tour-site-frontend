@@ -26,8 +26,10 @@
     LIVE_CHAT_KEY,
     MAX_CHAT_LIFT,
     MAX_CHAT_WIDGETS,
-    readTawkCode,
+    CHATWOOT_BASE_URL,
+    readChatCode,
     validWidgetIds,
+    type LiveChatProvider,
     type LiveChatWidget
   } from '$lib/liveChat';
 
@@ -36,12 +38,22 @@
   type Draft = LiveChatWidget & { code: string; replacing: boolean; newPath: string };
 
   const TAWK_DASHBOARD = 'https://dashboard.tawk.to/';
+  /** Our self-hosted Chatwoot: where the chats are answered. */
+  const CHATWOOT_INBOX = CHATWOOT_BASE_URL;
+  const serviceName = (w: Pick<LiveChatWidget, 'provider'>) => (w.provider === 'chatwoot' ? 'Chatwoot' : 'tawk.to');
 
   let loading = true;
   let error = '';
   let busy = false;
   let toasts: Toast[] = [];
   let widgets: LiveChatWidget[] = [];
+  /** The switch: which service shows on the website. The other's widgets wait on standby. */
+  let service: LiveChatProvider = 'tawk';
+  const SERVICES = [
+    { value: 'chatwoot', label: 'Chatwoot' },
+    { value: 'tawk', label: 'tawk.to' }
+  ] as const;
+  const serviceLabel = (value: LiveChatProvider) => (value === 'chatwoot' ? 'Chatwoot' : 'tawk.to');
 
   let sheet: HTMLDialogElement;
   let draft: Draft | null = null;
@@ -63,9 +75,10 @@
   const tidy = (w: Partial<LiveChatWidget>): LiveChatWidget => ({
     id: w.id || crypto.randomUUID(),
     name: (w.name ?? '').trim(),
-    provider: 'tawk',
-    property_id: w.property_id ?? '',
-    widget_id: w.widget_id ?? '',
+    provider: w.provider === 'tawk' ? 'tawk' : w.provider === 'chatwoot' || !w.property_id ? 'chatwoot' : 'tawk',
+    property_id: w.provider === 'chatwoot' ? '' : (w.property_id ?? ''),
+    widget_id: w.provider === 'chatwoot' ? '' : (w.widget_id ?? ''),
+    website_token: w.provider === 'chatwoot' ? (w.website_token ?? '') : '',
     active: w.active !== false,
     pages: w.pages ?? 'all',
     paths: w.pages === 'all' ? [] : [...(w.paths ?? [])],
@@ -79,8 +92,9 @@
     error = '';
     try {
       const res = await api.settings.get(LIVE_CHAT_KEY);
-      const value = (res.data?.setting_value ?? null) as { widgets?: LiveChatWidget[] } | null;
+      const value = (res.data?.setting_value ?? null) as { service?: LiveChatProvider; widgets?: LiveChatWidget[] } | null;
       widgets = (value?.widgets ?? []).map(tidy);
+      service = value?.service === 'chatwoot' || value?.service === 'tawk' ? value.service : (widgets[0]?.provider ?? 'tawk');
     } catch (err) {
       // Not set up yet: the setting is created on the first save.
       if (err instanceof Error && /not found|404/i.test(err.message)) widgets = [];
@@ -91,18 +105,19 @@
   };
 
   /** Saves the whole list. Every change on this page saves at once — there is no separate Save. */
-  const persist = async (next: LiveChatWidget[], message: string): Promise<boolean> => {
+  const persist = async (next: LiveChatWidget[], message: string, nextService: LiveChatProvider = service): Promise<boolean> => {
     busy = true;
     try {
       const res = await api.settings.update(LIVE_CHAT_KEY, {
-        setting_value: { widgets: next.map(tidy) },
+        setting_value: { service: nextService, widgets: next.map(tidy) },
         setting_type: 'json',
         setting_group: 'integrations',
         is_public: true,
-        description: 'Live chat widgets (tawk.to), edited in CMS → Live chat.'
+        description: 'Live chat widgets (Chatwoot or tawk.to), edited in CMS → Live chat.'
       });
-      const stored = (res.data as Record<string, unknown> | undefined)?.setting_value as { widgets?: LiveChatWidget[] } | undefined;
+      const stored = (res.data as Record<string, unknown> | undefined)?.setting_value as { service?: LiveChatProvider; widgets?: LiveChatWidget[] } | undefined;
       widgets = (stored?.widgets ?? next).map(tidy);
+      service = stored?.service ?? nextService;
       showToast(message);
       return true;
     } catch (err) {
@@ -120,8 +135,18 @@
   const toggleActive = (index: number) =>
     persist(
       widgets.map((w, i) => (i === index ? { ...w, active: !w.active } : w)),
-      widgets[index].active ? 'Chat paused. It no longer shows on the website.' : 'Chat is live on the website.'
+      widgets[index].provider !== service
+        ? `Saved. It shows once the chat service is switched to ${serviceLabel(widgets[index].provider)}.`
+        : widgets[index].active
+          ? 'Chat paused. It no longer shows on the website.'
+          : 'Chat is live on the website.'
     );
+
+  /** The one switch: show the other service's widgets instead. Nothing is deleted. */
+  const switchService = (next: LiveChatProvider) => {
+    if (!editable || busy || next === service || !widgets.some((w) => w.provider === next)) return;
+    persist(widgets, `${serviceLabel(next)} is now the website chat. Visitors see it from their next page load.`, next);
+  };
 
   const move = (index: number, step: -1 | 1) => {
     const target = index + step;
@@ -158,13 +183,23 @@
     document.documentElement.style.overflow = '';
   };
 
-  $: detected = draft && draft.code.trim() ? readTawkCode(draft.code) : null;
+  $: detected = draft && draft.code.trim() ? readChatCode(draft.code) : null;
   $: codeState = !draft || !draft.code.trim() ? 'empty' : detected ? 'found' : 'invalid';
   // The ids follow the pasted code as it is typed; the text itself is never saved.
-  $: if (draft && detected && (draft.property_id !== detected.property_id || draft.widget_id !== detected.widget_id)) {
-    draft.property_id = detected.property_id;
-    draft.widget_id = detected.widget_id;
+  $: if (draft && detected) {
+    const next =
+      detected.provider === 'chatwoot'
+        ? { provider: 'chatwoot' as const, property_id: '', widget_id: '', website_token: detected.website_token }
+        : { provider: 'tawk' as const, property_id: detected.property_id, widget_id: detected.widget_id, website_token: '' };
+    if (draft.provider !== next.provider || draft.property_id !== next.property_id || draft.widget_id !== next.widget_id || draft.website_token !== next.website_token) {
+      draft.provider = next.provider;
+      draft.property_id = next.property_id;
+      draft.widget_id = next.widget_id;
+      draft.website_token = next.website_token;
+    }
   }
+  /** Chatwoot code copied from some other Chatwoot address (only ours is loaded). */
+  $: otherChatwoot = codeState === 'invalid' && /websiteToken/i.test(draft?.code ?? '');
 
   const cleanPath = (value: string): string | null => {
     let path = value.trim().toLowerCase().replace(/^https?:\/\/[^/]+/, '').split(/[?#]/)[0];
@@ -196,11 +231,13 @@
   const saveDraft = async () => {
     if (!draft || busy) return;
     if (draft.code.trim() && !detected) {
-      formError = 'The Widget Code box does not hold a tawk.to widget. Copy the whole Widget Code again, or clear the box.';
+      formError = otherChatwoot
+        ? `This Chatwoot code is for another address. Copy it from ${new URL(CHATWOOT_INBOX).host}.`
+        : 'The code box does not hold a Chatwoot or tawk.to widget. Copy the whole code again, or clear the box.';
       return;
     }
     if (!validWidgetIds(draft)) {
-      formError = 'Paste the Widget Code from tawk.to first.';
+      formError = 'Paste the website code from Chatwoot first.';
       return;
     }
     if (draft.pages === 'only' && draft.paths.length === 0) {
@@ -213,7 +250,15 @@
     // Matched by id, not position: the list may have changed since the editor opened.
     const at = widgets.findIndex((w) => w.id === widget.id);
     const next = at >= 0 ? widgets.map((w, i) => (i === at ? { ...widget, active: w.active } : w)) : [...widgets, widget];
-    const ok = await persist(next, at >= 0 ? 'Chat widget saved. Visitors see it from their next page load.' : 'Chat widget added. Visitors see it from their next page load.');
+    // The first widget decides the service; later ones of the other service wait on standby.
+    const nextService = widgets.length === 0 ? widget.provider : service;
+    const message =
+      widget.provider !== nextService
+        ? `Saved on standby. Switch the chat service to ${serviceLabel(widget.provider)} to show it.`
+        : at >= 0
+          ? 'Chat widget saved. Visitors see it from their next page load.'
+          : 'Chat widget added. Visitors see it from their next page load.';
+    const ok = await persist(next, message, nextService);
     if (ok && draft === saving) closeEditor();
   };
 
@@ -274,7 +319,7 @@
   <AdminPageHeader
     eyebrow="Administration"
     title="Live chat"
-    description="Your tawk.to chat on the website: which pages show it, on which devices, and where the bubble sits."
+    description="Your website chat: which pages show it, on which devices, and where the bubble sits."
     actionLabel={editable && !loading && !error && widgets.length > 0 && widgets.length < MAX_CHAT_WIDGETS ? 'Add chat widget' : ''}
     actionIcon={Plus}
     on:action={() => !busy && openEditor(-1)}
@@ -288,10 +333,10 @@
     <section class="grid gap-6 rounded-[12px] border border-ink/10 bg-surface px-6 py-10 text-center shadow-card sm:px-10">
       <div class="grid gap-1.5">
         <h2 class="text-lg font-semibold text-ink">No live chat yet</h2>
-        <p class="text-sm text-ink/60">Connect your tawk.to widget in three steps.</p>
+        <p class="text-sm text-ink/60">Connect your Chatwoot website inbox in three steps.</p>
       </div>
       <ol class="mx-auto grid w-full max-w-3xl gap-4 text-left sm:grid-cols-3 sm:gap-0">
-        {#each ['Copy the Widget Code from your tawk.to dashboard', 'Paste it here', 'Choose the pages and where the bubble sits'] as step, i}
+        {#each ['In Chatwoot, open Inboxes, your website inbox, Configuration, and copy the code', 'Paste it here', 'Choose the pages and where the bubble sits'] as step, i}
           <li class="flex items-start gap-3 sm:flex-col sm:gap-2 sm:border-l sm:border-ink/10 sm:px-5 sm:first:border-l-0">
             <span class="font-serif text-2xl leading-none text-goldfinch-gold">0{i + 1}</span>
             <span class="text-sm text-ink/70">{step}</span>
@@ -303,31 +348,58 @@
           <button type="button" class="inline-flex h-10 items-center gap-2 rounded-xl bg-forest px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-deep-green" on:click={() => openEditor(-1)}>
             <Plus size={16} /> Add chat widget
           </button>
-          <a class="inline-flex h-10 items-center gap-1.5 px-2 text-sm font-medium text-forest hover:underline dark:text-goldfinch-gold" href={TAWK_DASHBOARD} target="_blank" rel="noopener noreferrer">
-            Open tawk.to <ExternalLink size={14} />
+          <a class="inline-flex h-10 items-center gap-1.5 px-2 text-sm font-medium text-forest hover:underline dark:text-goldfinch-gold" href={CHATWOOT_INBOX} target="_blank" rel="noopener noreferrer">
+            Open Chatwoot <ExternalLink size={14} />
           </a>
         </div>
       {/if}
     </section>
   {:else}
+    <section class="flex flex-wrap items-center justify-between gap-4 rounded-[12px] border border-ink/10 bg-surface p-4 shadow-card sm:p-5" data-guide="chat-service">
+      <div class="grid min-w-0 gap-0.5">
+        <h2 class="text-[15px] font-semibold text-ink">Chat service on the website</h2>
+        <p class="text-xs text-ink/60">Only the chosen service shows. The other stays saved, ready to switch back.</p>
+      </div>
+      <div class="segmented" role="radiogroup" aria-label="Chat service on the website">
+        {#each SERVICES as option}
+          {@const has = widgets.some((w) => w.provider === option.value)}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={service === option.value}
+            class:on={service === option.value}
+            disabled={!editable || busy || !has}
+            title={has ? `Show ${option.label} on the website` : `Add a ${option.label} widget first`}
+            on:click={() => switchService(option.value)}
+          >
+            {option.label}
+          </button>
+        {/each}
+      </div>
+    </section>
+
     <section class="grid gap-3">
       {#if widgets.length > 1}
-        <p class="text-xs text-ink/55">When two widgets match the same page, the higher one shows.</p>
+        <p class="text-xs text-ink/55">When two widgets of the chosen service match the same page, the higher one shows.</p>
       {/if}
       {#each widgets as widget, index (widget.id)}
-        <article class={`flex flex-wrap items-center gap-4 rounded-[12px] border border-ink/10 bg-surface p-4 shadow-card transition sm:flex-nowrap sm:p-5 ${widget.active ? '' : 'opacity-75'}`}>
+        <article class={`flex flex-wrap items-center gap-4 rounded-[12px] border border-ink/10 bg-surface p-4 shadow-card transition sm:flex-nowrap sm:p-5 ${widget.active && widget.provider === service ? '' : 'opacity-75'}`}>
           {@render placementFigure(widget.placement, widget.lift, false)}
 
           <div class="grid min-w-0 flex-1 gap-1.5">
             <div class="flex flex-wrap items-center gap-2">
               <h3 class="truncate text-[15px] font-semibold text-ink">{widget.name || 'Chat widget'}</h3>
-              {#if widget.active}
+              {#if widget.provider !== service}
+                <span class="rounded-full bg-ink/5 px-2 py-0.5 text-[11px] font-semibold text-ink/55" title={`Shows when the chat service is switched to ${serviceLabel(widget.provider)}`}>Standby</span>
+              {:else if widget.active}
                 <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>Live</span>
               {:else}
                 <span class="rounded-full bg-ink/5 px-2 py-0.5 text-[11px] font-semibold text-ink/55">Paused</span>
               {/if}
             </div>
             <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink/60">
+              <span>{serviceName(widget)}</span>
+              <span class="text-ink/25" aria-hidden="true">•</span>
               <span>{pagesSummary(widget)}</span>
               <span class="text-ink/25" aria-hidden="true">•</span>
               <span>{deviceLabel(widget.devices)}</span>
@@ -362,8 +434,13 @@
         </article>
       {/each}
       <p class="mt-1 text-xs text-ink/50">
-        Colours, greeting and bubble style come from tawk.to (Widget Appearance).
-        <a class="font-medium text-forest hover:underline dark:text-goldfinch-gold" href={TAWK_DASHBOARD} target="_blank" rel="noopener noreferrer">Open tawk.to</a>
+        {#if service === 'tawk'}
+          Colours, greeting and bubble style come from tawk.to (Widget Appearance).
+          <a class="font-medium text-forest hover:underline dark:text-goldfinch-gold" href={TAWK_DASHBOARD} target="_blank" rel="noopener noreferrer">Open tawk.to</a>
+        {:else}
+          Chats arrive in the Chatwoot inbox. Colour and greeting are set there, in the website inbox's settings.
+          <a class="font-medium text-forest hover:underline dark:text-goldfinch-gold" href={CHATWOOT_INBOX} target="_blank" rel="noopener noreferrer">Open Chatwoot</a>
+        {/if}
       </p>
     </section>
   {/if}
@@ -372,7 +449,7 @@
 <ConfirmModal
   open={removeIndex !== null}
   title="Remove this chat widget?"
-  message="The chat stops showing on the website. You can add it again later with the same tawk.to code."
+  message="The chat stops showing on the website. You can add it again later with the same code."
   on:cancel={() => (removeIndex = null)}
   on:confirm={confirmRemove}
 />
@@ -402,7 +479,7 @@
       <div class="grid flex-1 content-start gap-8 overflow-y-auto px-6 py-6">
         <!-- 1 · Connect -->
         <section class="grid gap-3">
-          <h3 class="step"><span>1</span>Connect tawk.to</h3>
+          <h3 class="step"><span>1</span>Connect your chat</h3>
           <label class="grid gap-1.5 text-sm">
             <span class="text-ink/70">Name <span class="text-ink/40">(only the team sees it)</span></span>
             <input class="field" maxlength="80" placeholder="e.g. Main chat" bind:value={draft.name} />
@@ -412,32 +489,34 @@
             <div class="flex flex-wrap items-center gap-3 rounded-[10px] bg-emerald-500/[0.07] px-4 py-3 ring-1 ring-emerald-500/20">
               <CircleCheck size={18} class="shrink-0 text-emerald-600" />
               <div class="min-w-0 flex-1 text-sm">
-                <p class="font-medium text-ink">Connected to tawk.to</p>
-                <p class="truncate font-mono text-[11px] text-ink/55">{draft.property_id} / {draft.widget_id}</p>
+                <p class="font-medium text-ink">Connected to {serviceName(draft)}</p>
+                <p class="truncate font-mono text-[11px] text-ink/55">{draft.provider === 'chatwoot' ? draft.website_token : `${draft.property_id} / ${draft.widget_id}`}</p>
               </div>
               <button type="button" class="text-xs font-semibold text-forest hover:underline dark:text-goldfinch-gold" on:click={() => draft && (draft.replacing = true)}>Replace code</button>
             </div>
           {:else}
             <label class="grid gap-1.5 text-sm">
-              <span class="text-ink/70">Widget Code</span>
+              <span class="text-ink/70">Website code</span>
               <textarea
                 class={`field min-h-[112px] py-2.5 font-mono text-xs leading-relaxed ${codeState === 'invalid' ? 'field-bad' : codeState === 'found' ? 'field-good' : ''}`}
-                placeholder="<!--Start of Tawk.to Script--> …"
+                placeholder="Paste the whole code from Chatwoot"
                 spellcheck="false"
                 bind:value={draft.code}
               ></textarea>
             </label>
             {#if codeState === 'found' && detected}
-              <p class="flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400"><Check size={14} /> Widget found · <span class="font-mono">{detected.widget_id}</span></p>
+              <p class="flex items-center gap-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400"><Check size={14} /> {detected.provider === 'chatwoot' ? 'Chatwoot' : 'tawk.to'} widget found</p>
+            {:else if otherChatwoot}
+              <p class="text-xs font-medium text-red-600">This Chatwoot code is for another address. Copy it from {new URL(CHATWOOT_INBOX).host}.</p>
             {:else if codeState === 'invalid'}
-              <p class="text-xs font-medium text-red-600">No tawk.to widget in this text. Copy the whole Widget Code again.</p>
+              <p class="text-xs font-medium text-red-600">No Chatwoot or tawk.to widget in this text. Copy the whole code again.</p>
             {:else}
               <p class="text-xs text-ink/55">
-                In tawk.to, open your chat widget settings and copy the Widget Code.
-                <a class="font-medium text-forest hover:underline dark:text-goldfinch-gold" href={TAWK_DASHBOARD} target="_blank" rel="noopener noreferrer">Open tawk.to</a>
+                In Chatwoot, open Inboxes, your website inbox, Configuration, and copy the code. A tawk.to Widget Code works too.
+                <a class="font-medium text-forest hover:underline dark:text-goldfinch-gold" href={CHATWOOT_INBOX} target="_blank" rel="noopener noreferrer">Open Chatwoot</a>
               </p>
             {/if}
-            <p class="text-[11px] text-ink/45">Only the widget's ID is kept. The website builds the tawk.to script itself.</p>
+            <p class="text-[11px] text-ink/45">Only the widget's ID is kept. The website builds the chat script itself.</p>
           {/if}
         </section>
 

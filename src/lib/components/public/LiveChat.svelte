@@ -1,8 +1,8 @@
 <script lang="ts">
   /**
-   * Shows the tawk.to chat chosen in CMS → Live chat for the current page and
+   * Shows the chat (Chatwoot or tawk.to) chosen in CMS → Live chat for the current page and
    * screen size (lib/liveChat.ts), and hides it where none is chosen. Draws
-   * nothing itself: the chat bubble is tawk.to's own.
+   * nothing itself: the chat bubble is the chat service's own.
    *
    * lib/liveChat.ts measures the bubble and sets the variables below:
    * --chat-lift raises the bubble (and its greeting and chat window), and
@@ -45,6 +45,19 @@
   :global(#message-preview > iframe),
   :global(#max-widget > iframe:not([style*='inset: 0px'])) {
     translate: 0 calc(-1 * var(--chat-lift, 0px));
+  }
+  /*
+   * Chatwoot: its bubble is a normal button and moves the same way. Its chat
+   * window rises with it on wider screens; on a phone the window fills the
+   * screen and stays put.
+   */
+  :global(#cw-bubble-holder .woot-widget-bubble) {
+    translate: 0 calc(-1 * var(--chat-lift, 0px));
+  }
+  @media (min-width: 668px) {
+    :global(.woot-widget-holder) {
+      translate: 0 calc(-1 * var(--chat-lift, 0px));
+    }
   }
   /* The open chat window covers the corner: the site's buttons there wait until it closes. */
   :global(html[data-chat-open] .whatsapp-fab),
